@@ -1,0 +1,105 @@
+import {
+    Heart,
+    Home,
+    Info,
+    LayoutGrid,
+    LifeBuoy,
+    Package,
+    Phone,
+    Settings,
+    ShoppingBag,
+    Store,
+    User,
+    type LucideIcon,
+} from 'lucide-react';
+
+export const STORE_NAME = 'MOBILE BAZAR';
+
+/**
+ * false: cart / wishlist buttons only change the screen (demo mode, no routes needed).
+ * true : they call the endpoints below via Inertia.
+ */
+export const BACKEND_ENABLED = false;
+
+export const ENDPOINTS = {
+    cart: '/cart', // POST add, PATCH /cart/{id}, DELETE /cart/{id}
+    wishlist: '/wishlist', // POST {product_id}, DELETE /wishlist/{product_id}
+    checkout: '/checkout',
+    buyNow: '/checkout/buy-now', // POST {product_id, quantity}
+    logout: '/logout',
+};
+
+export const CART_RULES = {
+    freeDeliveryAbove: 499,
+    deliveryFee: 49,
+};
+
+/** Page links: desktop navbar and the hamburger menu. */
+export const NAV_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
+    { label: 'Home', href: '/', icon: Home },
+    { label: 'Products', href: '/products', icon: ShoppingBag },
+    { label: 'Categories', href: '/categories', icon: LayoutGrid },
+    { label: 'Stores', href: '/stores', icon: Store },
+    { label: 'About', href: '/about', icon: Info },
+    // Contact opens the Help & support page, which has the call / WhatsApp / email options.
+    { label: 'Contact', href: '/support', icon: Phone },
+];
+
+/** Product category links. Used in the footer. */
+export const SHOP_LINKS: { label: string; href: string }[] = [
+    { label: 'Mobiles', href: '/mobiles' },
+    { label: 'Watches', href: '/watches' },
+    { label: 'Neckbands', href: '/neckbands' },
+    { label: 'Accessories', href: '/accessories' },
+    { label: 'Deals', href: '/deals' },
+];
+
+/** Tabs in the phone bottom navigation. Four works best. */
+export const BOTTOM_NAV: { label: string; href: string; icon: LucideIcon }[] = [
+    { label: 'Home', href: '/', icon: Home },
+    { label: 'Categories', href: '/categories', icon: LayoutGrid },
+    { label: 'Stores', href: '/stores', icon: Store },
+    { label: 'Account', href: '/account', icon: User },
+];
+
+/** Account / help links shown in the hamburger menu and the desktop profile menu. */
+export const MENU_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
+    { label: 'My orders', href: '/orders', icon: Package },
+    { label: 'Wishlist', href: '/wishlist', icon: Heart },
+    { label: 'Settings', href: '/account/settings', icon: Settings },
+    { label: 'Help & support', href: '/support', icon: LifeBuoy },
+];
+
+/** Pages that show product listings. The filter sheet keeps you on these. */
+export const LISTING_PATHS = [
+    '/products',
+    '/search',
+    '/mobiles',
+    '/watches',
+    '/neckbands',
+    '/accessories',
+    '/earbuds',
+    '/chargers',
+    '/cables',
+    '/deals',
+    '/brands',
+];
+
+export const SORT_OPTIONS: { value: string; label: string }[] = [
+    { value: 'relevance', label: 'Relevance' },
+    { value: 'newest', label: 'Newest first' },
+    { value: 'price_asc', label: 'Price: Low to high' },
+    { value: 'price_desc', label: 'Price: High to low' },
+    { value: 'rating', label: 'Top rated' },
+];
+
+/** Options shown inside the filter sheet. */
+export const FILTER_OPTIONS = {
+    listingUrl: '/products',
+    brands: ['Apple', 'Samsung', 'Xiaomi', 'Realme', 'Oppo', 'Vivo', 'OnePlus', 'boAt', 'Noise'],
+    priceMin: 0,
+    priceMax: 100000,
+    priceStep: 500,
+    /** Minimum battery health choices (used phones). */
+    batteryOptions: [80, 90],
+};
