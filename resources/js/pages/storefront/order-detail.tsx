@@ -114,7 +114,11 @@ export default function OrderDetailPage({ order: orderProp = SAMPLE_ORDERS[0] }:
                                     </Button>
                                 )}
 
-                                {!cancelled && (
+                                {/* Only when the live backend exists: in demo mode there is no
+                                    invoice file, and /orders/{id}/invoice has no route, so the
+                                    button would 404. Matches the BACKEND_ENABLED gating used for
+                                    every other backend-only action (cart, returns, profile). */}
+                                {!cancelled && BACKEND_ENABLED && (
                                     <Button asChild variant="outline" className="h-11 rounded-full">
                                         <a href={`${COMMERCE_ENDPOINTS.orders}/${order.id}/invoice`}>
                                             <Download className="size-4" />
