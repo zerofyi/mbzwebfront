@@ -13,6 +13,9 @@ export type IsCurrentOrParentUrlFn = (
     currentUrl?: string,
 ) => boolean;
 
+/** Nav-link match: home only matches "/" exactly, others match themselves and their children. */
+export type IsActivePathFn = (href: string) => boolean;
+
 export type WhenCurrentUrlFn = <TIfTrue, TIfFalse = null>(
     urlToCheck: NonNullable<InertiaLinkProps['href']>,
     ifTrue: TIfTrue,
@@ -23,6 +26,7 @@ export type UseCurrentUrlReturn = {
     currentUrl: string;
     isCurrentUrl: IsCurrentUrlFn;
     isCurrentOrParentUrl: IsCurrentOrParentUrlFn;
+    isActivePath: IsActivePathFn;
     whenCurrentUrl: WhenCurrentUrlFn;
 };
 
@@ -66,6 +70,11 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         return isCurrentUrl(urlToCheck, currentUrl, true);
     };
 
+    const isActivePath: IsActivePathFn = (href: string): boolean =>
+        href === '/'
+            ? currentUrlPath === '/'
+            : currentUrlPath === href || currentUrlPath.startsWith(`${href}/`);
+
     const whenCurrentUrl: WhenCurrentUrlFn = <TIfTrue, TIfFalse = null>(
         urlToCheck: NonNullable<InertiaLinkProps['href']>,
         ifTrue: TIfTrue,
@@ -78,6 +87,7 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         currentUrl: currentUrlPath,
         isCurrentUrl,
         isCurrentOrParentUrl,
+        isActivePath,
         whenCurrentUrl,
     };
 }

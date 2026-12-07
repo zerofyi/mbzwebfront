@@ -9,6 +9,7 @@ export const COMMERCE_ENDPOINTS = {
     login: '/login',
     register: '/register',
     forgotPassword: '/forgot-password',
+    resetPassword: '/reset-password', // POST — Fortify password.update
 };
 
 export const ORDER_STATUS: Record<OrderStatus, { label: string; className: string }> = {

@@ -3,12 +3,12 @@ import type { ReactNode } from 'react';
 import { useHideOnScroll } from '@/hooks/use-hide-on-scroll';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
-import { BottomNav } from '@/pages/useable-components/bottom-nav';
-import { MotionProvider } from '@/pages/useable-components/motion-provider';
-import { PageContainer } from '@/pages/useable-components/page-container';
-import { PageTransition } from '@/pages/useable-components/page-transition';
-import { SiteFooter } from '@/pages/useable-components/site-footer';
-import { SiteHeader } from '@/pages/useable-components/site-header';
+import { BottomNav } from '@/components/storefront/bottom-nav';
+import { MotionProvider } from '@/components/storefront/motion-provider';
+import { PageContainer } from '@/components/storefront/page-container';
+import { PageTransition } from '@/components/storefront/page-transition';
+import { SiteFooter } from '@/components/storefront/site-footer';
+import { SiteHeader } from '@/components/storefront/site-header';
 
 type StorefrontLayoutProps = {
     children: ReactNode;

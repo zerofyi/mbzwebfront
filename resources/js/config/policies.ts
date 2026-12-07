@@ -1,8 +1,5 @@
 import { FileText, Lock, RotateCcw, ShieldCheck, Truck, type LucideIcon } from 'lucide-react';
 
-import { CART_RULES } from '@/config/storefront';
-import { formatPrice } from '@/lib/format';
-
 export type PolicySection = { heading: string; paragraphs: string[] };
 
 export type Policy = {
@@ -156,7 +153,7 @@ export const POLICIES: Policy[] = [
             {
                 heading: 'Delivery charges',
                 paragraphs: [
-                    `Delivery is free on orders above ${formatPrice(CART_RULES.freeDeliveryAbove)}. Below that, a ${formatPrice(CART_RULES.deliveryFee)} fee applies and is shown at checkout.`,
+                    'Delivery is free on orders above a minimum order value. Below that, a delivery fee applies and is shown at checkout.',
                 ],
             },
             {
@@ -174,3 +171,14 @@ export const POLICIES: Policy[] = [
 ];
 
 export const findPolicy = (slug?: string): Policy | undefined => POLICIES.find((p) => p.slug === slug);
+
+/** Link-list items for policies: label, summary, /policies/{slug} link and icon. */
+export const policyLinkItems = (
+    policies: Policy[] = POLICIES,
+): { label: string; description: string; href: string; icon: LucideIcon }[] =>
+    policies.map((p) => ({
+        label: p.title,
+        description: p.summary,
+        href: `/policies/${p.slug}`,
+        icon: p.icon,
+    }));

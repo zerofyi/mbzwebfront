@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { EXTRAS_ENDPOINTS, SEARCH_SUGGESTIONS, TRENDING_SEARCHES } from '@/config/extras';
-import { SAMPLE_PRODUCTS } from '@/config/sample-data';
+import { SAMPLE_PRODUCTS } from '@/config/sample/sample-data';
 import { BACKEND_ENABLED } from '@/config/storefront';
 import { getRecentSearches } from '@/lib/recent-searches';
 import type { Product } from '@/types/storefront';

@@ -1,48 +1,17 @@
 import { Head, Link } from '@inertiajs/react';
 import { BadgeCheck, Sparkles } from 'lucide-react';
 import { MotionConfig, motion } from 'motion/react';
-import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { DEMO, unsplash } from '@/config/demo-images';
+import { DEMO, unsplash } from '@/config/sample/demo-images';
 import { STORE_NAME } from '@/config/storefront';
 import { EASE_OUT } from '@/lib/motion';
 import { markWelcomed } from '@/lib/welcome';
 
-import { AppImage } from '../useable-components/app-image';
-import { LogoMark } from '../useable-components/logo-mark';
-import { Stagger, StaggerItem } from '../useable-components/stagger';
-
-type FloatProps = {
-    children: ReactNode;
-    className?: string;
-    /** Tilt in degrees. */
-    rotate?: number;
-    /** Seconds before it appears. */
-    delay?: number;
-    /** How far (px) it drifts up and down. */
-    distance?: number;
-    duration?: number;
-};
-
-/** Fades in, then drifts gently up and down. The drift stops if "reduce motion" is on. */
-function Float({ children, className, rotate = 0, delay = 0, distance = 8, duration = 4 }: FloatProps) {
-    return (
-        <motion.div
-            className={className}
-            style={{ rotate }}
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1, y: [0, -distance, 0] }}
-            transition={{
-                opacity: { duration: 0.5, delay },
-                scale: { duration: 0.5, delay, ease: EASE_OUT },
-                y: { duration, delay, repeat: Infinity, ease: 'easeInOut' },
-            }}
-        >
-            {children}
-        </motion.div>
-    );
-}
+import { AppImage } from '@/components/storefront/app-image';
+import { LogoMark } from '@/components/app-logo';
+import { FloatingCard } from '@/components/storefront/floating-card';
+import { Stagger, StaggerItem } from '@/components/storefront/stagger';
 
 export default function WelcomePage() {
     return (
@@ -77,7 +46,7 @@ export default function WelcomePage() {
                     {/* Floating product cards */}
                     <div className="flex flex-1 items-center justify-center py-8">
                         <div className="relative h-72 w-full max-w-xs">
-                            <Float className="absolute top-2 left-1/2 -ml-[5.5rem] w-44" rotate={-5} distance={9} duration={4.2}>
+                            <FloatingCard className="absolute top-2 left-1/2 -ml-[5.5rem] w-44" rotate={-5} distance={9} duration={4.2}>
                                 <div className="bg-muted aspect-[3/4] overflow-hidden rounded-[2rem] shadow-2xl ring-4 ring-white/40">
                                     <AppImage
                                         src={unsplash(DEMO.phone2, 500, 660)}
@@ -86,9 +55,9 @@ export default function WelcomePage() {
                                         fallback={null}
                                     />
                                 </div>
-                            </Float>
+                            </FloatingCard>
 
-                            <Float className="absolute right-0 bottom-0 w-28" rotate={8} delay={0.15} distance={7} duration={3.6}>
+                            <FloatingCard className="absolute right-0 bottom-0 w-28" rotate={8} delay={0.15} distance={7} duration={3.6}>
                                 <div className="bg-muted ring-background aspect-square overflow-hidden rounded-3xl shadow-xl ring-4">
                                     <AppImage
                                         src={unsplash(DEMO.watch2, 300, 300)}
@@ -97,14 +66,14 @@ export default function WelcomePage() {
                                         fallback={null}
                                     />
                                 </div>
-                            </Float>
+                            </FloatingCard>
 
-                            <Float className="absolute bottom-14 left-0" rotate={-4} delay={0.3} distance={6} duration={3.2}>
+                            <FloatingCard className="absolute bottom-14 left-0" rotate={-4} delay={0.3} distance={6} duration={3.2}>
                                 <div className="bg-background flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold shadow-lg">
                                     <BadgeCheck className="size-4 text-green-600" />
                                     100% Genuine
                                 </div>
-                            </Float>
+                            </FloatingCard>
 
                             <motion.span
                                 aria-hidden

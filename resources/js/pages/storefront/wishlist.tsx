@@ -2,22 +2,22 @@ import { Head } from '@inertiajs/react';
 import { Heart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { DEMO_PAGE_SKELETON_MS } from '@/config/motion';
-import { SAMPLE_PRODUCTS } from '@/config/sample-data';
+import { DEMO_PAGE_SKELETON_MS } from '@/config/sample/motion';
+import { DEMO_CART_COUNT, SAMPLE_PRODUCTS } from '@/config/sample/sample-data';
 import FocusLayout from '@/layouts/focus-layout';
 import type { Product } from '@/types/storefront';
 
-import { AnimatedItem, AnimatedList } from '../useable-components/animated-list';
-import { CartIconButton } from '../useable-components/cart-icon-button';
-import { DeferredSection } from '../useable-components/deferred-section';
-import { EmptyState } from '../useable-components/empty-state';
-import { PageHeading } from '../useable-components/page-heading';
-import { ProductGridSkeleton } from '../useable-components/product-skeletons';
-import { ProductCard } from '../useable-components/product-card';
+import { AnimatedItem, AnimatedList } from '@/components/storefront/animated-list';
+import { CartIconButton } from '@/components/storefront/cart-icon-button';
+import { DeferredSection } from '@/components/storefront/deferred-section';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { ProductGridSkeleton } from '@/components/storefront/product-skeletons';
+import { ProductCard } from '@/components/storefront/product-card';
 
 type WishlistPageProps = { items?: Product[]; cartCount?: number };
 
-export default function WishlistPage({ items = SAMPLE_PRODUCTS.slice(0, 6), cartCount = 2 }: WishlistPageProps) {
+export default function WishlistPage({ items = SAMPLE_PRODUCTS.slice(0, 6), cartCount = DEMO_CART_COUNT }: WishlistPageProps) {
     const [list, setList] = useState<Product[]>(items);
 
     useEffect(() => setList(items), [items]);
@@ -36,7 +36,7 @@ export default function WishlistPage({ items = SAMPLE_PRODUCTS.slice(0, 6), cart
             <Head title="Wishlist - Mobile Bazar" />
 
             <div className="flex flex-col gap-5">
-                <PageHeading title="My wishlist" className="hidden lg:flex" />
+                <PageHeading title="My wishlist" desktopOnly />
 
                 <DeferredSection
                     data="items"

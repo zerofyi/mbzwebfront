@@ -2,22 +2,22 @@ import { Head, router } from '@inertiajs/react';
 import { Bell, CheckCheck, Package, Tag, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ACCOUNT_ENDPOINTS } from '@/config/account';
-import { DEMO_PAGE_SKELETON_MS } from '@/config/motion';
-import { SAMPLE_NOTIFICATIONS } from '@/config/sample-more';
+import { DEMO_PAGE_SKELETON_MS } from '@/config/sample/motion';
+import { SAMPLE_NOTIFICATIONS } from '@/config/sample/sample-more';
 import { BACKEND_ENABLED } from '@/config/storefront';
-import FocusLayout from '@/layouts/focus-layout';
 import { timeAgo } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import type { AppNotification, NotificationType } from '@/types/account';
 
-import { DeferredSection } from '../useable-components/deferred-section';
-import { EmptyState } from '../useable-components/empty-state';
-import { HeaderIconButton } from '../useable-components/focus-header';
-import { NotificationListSkeleton } from '../useable-components/page-skeletons';
-import { PageHeading } from '../useable-components/page-heading';
+import { DeferredSection } from '@/components/storefront/deferred-section';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { FocusPageShell } from '@/components/storefront/focus-page-shell';
+import { IconBadge } from '@/components/storefront/icon-badge';
+import { NotificationListSkeleton } from '@/components/storefront/page-skeletons';
+import { PageAction } from '@/components/storefront/page-action';
+import { PageHeading } from '@/components/storefront/page-heading';
 
 type NotificationsPageProps = { notifications?: AppNotification[] };
 
@@ -35,9 +35,14 @@ export default function NotificationsPage({ notifications = SAMPLE_NOTIFICATIONS
     const unread = items.filter((n) => !n.read).length;
 
     const markAllRead = () => {
+        const previous = items;
         setItems((prev) => prev.map((n) => ({ ...n, read: true })));
         if (BACKEND_ENABLED) {
-            router.post(ACCOUNT_ENDPOINTS.notificationsReadAll, {}, { preserveScroll: true, preserveState: true });
+            router.post(
+                ACCOUNT_ENDPOINTS.notificationsReadAll,
+                {},
+                { preserveScroll: true, preserveState: true, onError: () => setItems(previous) },
+            );
         }
     };
 
@@ -52,7 +57,13 @@ export default function NotificationsPage({ notifications = SAMPLE_NOTIFICATIONS
             router.post(
                 `${ACCOUNT_ENDPOINTS.notifications}/${notification.id}/read`,
                 {},
-                { preserveScroll: true, preserveState: true, onSuccess: go },
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onSuccess: go,
+                    onError: () =>
+                        setItems((prev) => prev.map((n) => (n.id === notification.id ? { ...n, read: false } : n))),
+                },
             );
         } else {
             go();
@@ -60,13 +71,18 @@ export default function NotificationsPage({ notifications = SAMPLE_NOTIFICATIONS
     };
 
     return (
-        <FocusLayout
+        <FocusPageShell
             title="Notifications"
             backHref="/account"
             actions={
-                <HeaderIconButton aria-label="Mark all as read" disabled={unread === 0} onClick={markAllRead}>
-                    <CheckCheck className="size-5" />
-                </HeaderIconButton>
+                <PageAction
+                    mode="icon"
+                    label="Mark all as read"
+                    ariaLabel="Mark all as read"
+                    icon={CheckCheck}
+                    onClick={markAllRead}
+                    disabled={unread === 0}
+                />
             }
         >
             <Head title="Notifications - Mobile Bazar" />
@@ -74,19 +90,15 @@ export default function NotificationsPage({ notifications = SAMPLE_NOTIFICATIONS
             <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
                 <PageHeading
                     title="Notifications"
-                    className="hidden lg:flex"
+                    desktopOnly
                     actions={
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="rounded-full"
-                            disabled={unread === 0}
+                        <PageAction
+                            label="Mark all as read"
+                            icon={CheckCheck}
                             onClick={markAllRead}
-                        >
-                            <CheckCheck className="size-4" />
-                            Mark all as read
-                        </Button>
+                            disabled={unread === 0}
+                            variant="outline"
+                        />
                     }
                 />
 
@@ -109,9 +121,7 @@ export default function NotificationsPage({ notifications = SAMPLE_NOTIFICATIONS
                                             !n.read && 'bg-primary/5',
                                         )}
                                     >
-                                        <span className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                                            <Icon className="size-5" />
-                                        </span>
+                                        <IconBadge icon={Icon} size="md" />
 
                                         <span className="min-w-0 flex-1">
                                             <span className="flex items-start justify-between gap-2">
@@ -141,6 +151,6 @@ export default function NotificationsPage({ notifications = SAMPLE_NOTIFICATIONS
                     )}
                 </DeferredSection>
             </div>
-        </FocusLayout>
+        </FocusPageShell>
     );
 }

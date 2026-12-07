@@ -1,7 +1,8 @@
 import { router } from '@inertiajs/react';
+import { toast } from 'sonner';
 
-import { BACKEND_ENABLED, ENDPOINTS } from '@/config/storefront';
-import { toast } from '@/lib/toast';
+import { ENDPOINTS } from '@/config/storefront';
+import { deleteIfBackend, patchIfBackend, postIfBackend } from '@/lib/backend-action';
 
 type AddPayload = {
     productId: number;
@@ -16,8 +17,7 @@ type AddPayload = {
  */
 export function useCartActions() {
     const addToCart = (payload: AddPayload, onSuccess?: () => void) => {
-        if (!BACKEND_ENABLED) return onSuccess?.();
-        router.post(
+        postIfBackend(
             ENDPOINTS.cart,
             {
                 product_id: payload.productId,
@@ -26,36 +26,57 @@ export function useCartActions() {
                 storage: payload.storage ?? null,
             },
             { preserveScroll: true, onSuccess },
+            onSuccess,
         );
     };
 
     const updateQuantity = (lineId: number, quantity: number) => {
-        if (!BACKEND_ENABLED) return;
-        router.patch(`${ENDPOINTS.cart}/${lineId}`, { quantity }, { preserveScroll: true, preserveState: true });
+        patchIfBackend(
+            `${ENDPOINTS.cart}/${lineId}`,
+            { quantity },
+            { preserveScroll: true, preserveState: true },
+        );
     };
 
     const removeItem = (lineId: number) => {
-        if (!BACKEND_ENABLED) return;
-        router.delete(`${ENDPOINTS.cart}/${lineId}`, { preserveScroll: true, preserveState: true });
+        deleteIfBackend(`${ENDPOINTS.cart}/${lineId}`, {
+            preserveScroll: true,
+            preserveState: true,
+        });
     };
 
-    const buyNow = (productId: number, quantity = 1) => {
-        if (!BACKEND_ENABLED) return;
-        router.post(ENDPOINTS.buyNow, { product_id: productId, quantity });
+    const buyNow = (
+        productId: number,
+        quantity = 1,
+        options?: { color?: string | null; storage?: string | null },
+    ) => {
+        postIfBackend(ENDPOINTS.buyNow, {
+            product_id: productId,
+            quantity,
+            color: options?.color ?? null,
+            storage: options?.storage ?? null,
+        });
     };
 
     const toggleWishlist = (productId: number, next: boolean) => {
         // the heart has already changed on screen, so confirm it right away
-        toast({
-            title: next ? 'Added to wishlist' : 'Removed from wishlist',
-            action: next ? { label: 'View', href: '/wishlist' } : undefined,
+        toast.success(next ? 'Added to wishlist' : 'Removed from wishlist', {
+            action: next
+                ? { label: 'View', onClick: () => router.visit('/wishlist') }
+                : undefined,
         });
 
-        if (!BACKEND_ENABLED) return;
         if (next) {
-            router.post(ENDPOINTS.wishlist, { product_id: productId }, { preserveScroll: true, preserveState: true });
+            postIfBackend(
+                ENDPOINTS.wishlist,
+                { product_id: productId },
+                { preserveScroll: true, preserveState: true },
+            );
         } else {
-            router.delete(`${ENDPOINTS.wishlist}/${productId}`, { preserveScroll: true, preserveState: true });
+            deleteIfBackend(`${ENDPOINTS.wishlist}/${productId}`, {
+                preserveScroll: true,
+                preserveState: true,
+            });
         }
     };
 

@@ -5,8 +5,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { COMMERCE_ENDPOINTS, PAYMENT_METHODS } from '@/config/commerce';
-import { SAMPLE_ADDRESSES } from '@/config/sample-commerce';
-import { SAMPLE_CART, SAMPLE_STORES } from '@/config/sample-data';
+import { SAMPLE_ADDRESSES } from '@/config/sample/sample-commerce';
+import { SAMPLE_CART } from '@/config/sample/sample-data';
+import { SAMPLE_STORE_LIST } from '@/config/sample/sample-stores';
 import { useAccountActions } from '@/hooks/use-account-actions';
 import FocusLayout from '@/layouts/focus-layout';
 import { calcCartTotals, type CartTotals } from '@/lib/cart';
@@ -14,17 +15,17 @@ import { formatTime } from '@/lib/store-hours';
 import type { Address, DeliveryMethod, PaymentMethod } from '@/types/commerce';
 import type { CartLine, Store } from '@/types/storefront';
 
-import { AddressDetails } from '../useable-components/address-card';
-import { AddressFormSheet } from '../useable-components/address-form-sheet';
-import { AnimatedNumber } from '../useable-components/animated-number';
-import { CheckoutSection } from '../useable-components/checkout-section';
-import { EmptyState } from '../useable-components/empty-state';
-import { LineItem } from '../useable-components/line-item';
-import { OptionCard, OptionCardGroup } from '../useable-components/option-card';
-import { OrderSummary } from '../useable-components/order-summary';
-import { PageHeading } from '../useable-components/page-heading';
-import { StickyActionBar } from '../useable-components/sticky-action-bar';
-import { SwapPanel } from '../useable-components/swap-panel';
+import { AddressDetails } from '@/components/storefront/address-card';
+import { AddressFormSheet } from '@/components/storefront/address-form-sheet';
+import { CheckoutSection } from '@/components/storefront/checkout-section';
+import { CommerceLayout } from '@/components/storefront/commerce-layout';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { LineItem } from '@/components/storefront/line-item';
+import { OptionCard, OptionCardGroup } from '@/components/storefront/option-card';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { PriceSummary } from '@/components/storefront/price-summary';
+import { StickyTotalBar } from '@/components/storefront/sticky-total-bar';
+import { SwapPanel } from '@/components/storefront/swap-panel';
 
 type CheckoutPageProps = {
     items?: CartLine[];
@@ -32,14 +33,18 @@ type CheckoutPageProps = {
     stores?: Store[];
 };
 
+/** Payment methods offered for a delivery method. */
+const paymentsFor = (method: DeliveryMethod) => PAYMENT_METHODS.filter((p) => !p.only || p.only === method);
+
 export default function CheckoutPage({
     items = SAMPLE_CART,
     addresses = SAMPLE_ADDRESSES,
-    stores = SAMPLE_STORES,
+    stores = SAMPLE_STORE_LIST,
 }: CheckoutPageProps) {
     const { placeOrder } = useAccountActions();
 
     const [method, setMethod] = useState<DeliveryMethod>('delivery');
+    const [lines, setLines] = useState<CartLine[]>(items);
     const [addressList, setAddressList] = useState<Address[]>(addresses);
     const [addressId, setAddressId] = useState<string>(() => {
         const first = addresses.find((a) => a.isDefault) ?? addresses[0];
@@ -51,20 +56,34 @@ export default function CheckoutPage({
     const [placing, setPlacing] = useState(false);
 
     // pick up fresh data when the server sends it
-    useEffect(() => setAddressList(addresses), [addresses]);
+    useEffect(() => setLines(items), [items]);
+    useEffect(() => {
+        setAddressList(addresses);
+        setAddressId((prev) => {
+            if (prev && addresses.some((a) => String(a.id) === prev)) return prev;
+            const first = addresses.find((a) => a.isDefault) ?? addresses[0];
+            return first ? String(first.id) : '';
+        });
+    }, [addresses]);
+    useEffect(() => {
+        setStoreId((prev) => {
+            if (prev && stores.some((s) => String(s.id) === prev)) return prev;
+            return stores[0] ? String(stores[0].id) : '';
+        });
+    }, [stores]);
 
-    const paymentOptions = PAYMENT_METHODS.filter((p) => !p.only || p.only === method);
+    const paymentOptions = paymentsFor(method);
 
     const totals: CartTotals = useMemo(() => {
-        const base = calcCartTotals(items);
+        const base = calcCartTotals(lines);
         return method === 'pickup' ? { ...base, deliveryFee: 0, total: base.subtotal, toFreeDelivery: 0 } : base;
-    }, [items, method]);
+    }, [lines, method]);
 
     const changeMethod = (next: string) => {
         const value = next as DeliveryMethod;
         setMethod(value);
         // keep the chosen payment valid for the new method
-        const allowed = PAYMENT_METHODS.filter((p) => !p.only || p.only === value);
+        const allowed = paymentsFor(value);
         if (!allowed.some((p) => p.value === payment)) setPayment('upi');
     };
 
@@ -90,6 +109,7 @@ export default function CheckoutPage({
             },
             () => router.visit(COMMERCE_ENDPOINTS.orderSuccess), // demo mode
             () => setPlacing(false),
+            () => router.visit(COMMERCE_ENDPOINTS.orderSuccess), // live mode
         );
     };
 
@@ -105,7 +125,7 @@ export default function CheckoutPage({
         </Button>
     );
 
-    if (items.length === 0) {
+    if (lines.length === 0) {
         return (
             <FocusLayout title="Checkout" backHref="/cart" desktopHeader="minimal">
                 <Head title="Checkout - Mobile Bazar" />
@@ -124,13 +144,55 @@ export default function CheckoutPage({
             <Head title="Checkout - Mobile Bazar" />
 
             <div className="flex flex-col gap-5">
-                <PageHeading
-                    title="Checkout"
-                    description="Almost there. Just a few details."
-                    className="hidden lg:flex"
-                />
+                <PageHeading title="Checkout" description="Almost there. Just a few details." desktopOnly />
 
-                <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-8">
+                <CommerceLayout
+                    sidebar={
+                        <>
+                            <Card className="gap-4 rounded-2xl p-4 shadow-none md:p-5">
+                                <h2 className="text-base font-semibold">Items ({totals.count})</h2>
+                                <div className="space-y-4">
+                                    {lines.map((line) => (
+                                        <LineItem
+                                            key={line.id}
+                                            name={line.product.name}
+                                            href={line.product.href}
+                                            image={line.product.image}
+                                            brand={line.product.brand}
+                                            quantity={line.quantity}
+                                            price={line.product.price}
+                                            condition={line.product.condition}
+                                            variant={[line.color, line.storage].filter(Boolean).join(' · ') || null}
+                                        />
+                                    ))}
+                                </div>
+                            </Card>
+
+                            <PriceSummary
+                                title="Order summary"
+                                mrpTotal={totals.mrpTotal}
+                                discount={totals.discount}
+                                deliveryFee={totals.deliveryFee}
+                                total={totals.total}
+                                count={totals.count}
+                                subtotal={totals.subtotal}
+                                toFreeDelivery={totals.toFreeDelivery}
+                                showFreeDeliveryBanner={method !== 'pickup'}
+                                showSavings
+                                action={
+                                    <div className="hidden lg:block">
+                                        {placeButton}
+                                        {!canPlace && (
+                                            <p className="text-muted-foreground mt-2 text-center text-xs">
+                                                {method === 'delivery' ? 'Add a delivery address to continue' : 'Choose a store to continue'}
+                                            </p>
+                                        )}
+                                    </div>
+                                }
+                            />
+                        </>
+                    }
+                >
                     {/* Left: steps */}
                     <div className="flex flex-col gap-4">
                         <CheckoutSection step={1} title="How do you want it?">
@@ -209,55 +271,11 @@ export default function CheckoutPage({
                             </SwapPanel>
                         </CheckoutSection>
                     </div>
-
-                    {/* Right: summary */}
-                    <div className="flex flex-col gap-4 lg:sticky lg:top-8">
-                        <Card className="gap-4 rounded-2xl p-4 shadow-none md:p-5">
-                            <h2 className="text-base font-semibold">Items ({totals.count})</h2>
-                            <div className="space-y-4">
-                                {items.map((line) => (
-                                    <LineItem
-                                        key={line.id}
-                                        name={line.product.name}
-                                        href={line.product.href}
-                                        image={line.product.image}
-                                        brand={line.product.brand}
-                                        quantity={line.quantity}
-                                        price={line.product.price}
-                                        condition={line.product.condition}
-                                        variant={[line.color, line.storage].filter(Boolean).join(' · ') || null}
-                                    />
-                                ))}
-                            </div>
-                        </Card>
-
-                        <OrderSummary
-                            totals={totals}
-                            action={
-                                <div className="hidden lg:block">
-                                    {placeButton}
-                                    {!canPlace && (
-                                        <p className="text-muted-foreground mt-2 text-center text-xs">
-                                            {method === 'delivery' ? 'Add a delivery address to continue' : 'Choose a store to continue'}
-                                        </p>
-                                    )}
-                                </div>
-                            }
-                        />
-                    </div>
-                </div>
+                </CommerceLayout>
             </div>
 
             {/* Phones: sticky place-order bar */}
-            <StickyActionBar>
-                <div className="shrink-0">
-                    <p className="text-muted-foreground text-xs">Total</p>
-                    <p className="text-lg leading-tight font-semibold">
-                        <AnimatedNumber value={totals.total} />
-                    </p>
-                </div>
-                <div className="flex-1">{placeButton}</div>
-            </StickyActionBar>
+            <StickyTotalBar total={totals.total} action={placeButton} />
 
             <AddressFormSheet open={sheetOpen} onOpenChange={setSheetOpen} onSaved={handleSaved} />
         </FocusLayout>

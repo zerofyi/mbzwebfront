@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { SAMPLE_CART } from '@/config/sample-data';
+import { SAMPLE_CART } from '@/config/sample/sample-data';
 import { ENDPOINTS } from '@/config/storefront';
 import { useCartActions } from '@/hooks/use-cart-actions';
 import FocusLayout from '@/layouts/focus-layout';
@@ -13,12 +13,12 @@ import { calcCartTotals } from '@/lib/cart';
 import { EASE_OUT } from '@/lib/motion';
 import type { CartLine } from '@/types/storefront';
 
-import { AnimatedNumber } from '../useable-components/animated-number';
-import { CartItemRow } from '../useable-components/cart-item-row';
-import { EmptyState } from '../useable-components/empty-state';
-import { OrderSummary } from '../useable-components/order-summary';
-import { PageHeading } from '../useable-components/page-heading';
-import { StickyActionBar } from '../useable-components/sticky-action-bar';
+import { CartItemRow } from '@/components/storefront/cart-item-row';
+import { CommerceLayout } from '@/components/storefront/commerce-layout';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { PriceSummary } from '@/components/storefront/price-summary';
+import { StickyTotalBar } from '@/components/storefront/sticky-total-bar';
 
 type CartPageProps = { items?: CartLine[] };
 
@@ -65,10 +65,26 @@ export default function CartPage({ items = SAMPLE_CART }: CartPageProps) {
                     <PageHeading
                         title="My cart"
                         description={`${totals.count} ${totals.count === 1 ? 'item' : 'items'}`}
-                        className="hidden lg:flex"
+                        desktopOnly
                     />
 
-                    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-8">
+                    <CommerceLayout
+                        sidebar={
+                            <PriceSummary
+                                title="Order summary"
+                                mrpTotal={totals.mrpTotal}
+                                discount={totals.discount}
+                                deliveryFee={totals.deliveryFee}
+                                total={totals.total}
+                                count={totals.count}
+                                subtotal={totals.subtotal}
+                                toFreeDelivery={totals.toFreeDelivery}
+                                showFreeDeliveryBanner
+                                showSavings
+                                action={<div className="hidden lg:block">{checkoutButton}</div>}
+                            />
+                        }
+                    >
                         <Card className="gap-0 divide-y overflow-hidden rounded-2xl py-0 shadow-none">
                             {/* A removed item fades and collapses, and the ones below slide up */}
                             <AnimatePresence initial={false}>
@@ -88,25 +104,10 @@ export default function CartPage({ items = SAMPLE_CART }: CartPageProps) {
                                 ))}
                             </AnimatePresence>
                         </Card>
-
-                        <div className="lg:sticky lg:top-24">
-                            <OrderSummary
-                                totals={totals}
-                                action={<div className="hidden lg:block">{checkoutButton}</div>}
-                            />
-                        </div>
-                    </div>
+                    </CommerceLayout>
 
                     {/* Phones: sticky checkout */}
-                    <StickyActionBar>
-                        <div className="shrink-0">
-                            <p className="text-muted-foreground text-xs">Total</p>
-                            <p className="text-lg leading-tight font-semibold">
-                                <AnimatedNumber value={totals.total} />
-                            </p>
-                        </div>
-                        <div className="flex-1">{checkoutButton}</div>
-                    </StickyActionBar>
+                    <StickyTotalBar total={totals.total} action={checkoutButton} />
                 </div>
             )}
         </FocusLayout>

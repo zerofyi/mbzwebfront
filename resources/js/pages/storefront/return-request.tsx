@@ -9,20 +9,22 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { COMMERCE_ENDPOINTS } from '@/config/commerce';
 import { EXTRAS_ENDPOINTS, RETURN_REASONS, RETURN_RESOLUTIONS, RETURN_WINDOW_DAYS } from '@/config/extras';
-import { SAMPLE_RETURN_ORDER } from '@/config/sample-extras';
+import { SAMPLE_RETURN_ORDER } from '@/config/sample/sample-extras';
 import { BACKEND_ENABLED } from '@/config/storefront';
 import FocusLayout from '@/layouts/focus-layout';
 import type { Order } from '@/types/commerce';
 
-import { CheckoutSection } from '../useable-components/checkout-section';
-import { EmptyState } from '../useable-components/empty-state';
-import { FadeUp } from '../useable-components/fade-up';
-import { FormField } from '../useable-components/form-field';
-import { LineItem } from '../useable-components/line-item';
-import { OptionCard, OptionCardGroup } from '../useable-components/option-card';
-import { PageHeading } from '../useable-components/page-heading';
-import { StickyActionBar } from '../useable-components/sticky-action-bar';
-import { SuccessCheck } from '../useable-components/success-check';
+import { CheckoutSection } from '@/components/storefront/checkout-section';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { FadeUp } from '@/components/storefront/fade-up';
+import { FormField } from '@/components/storefront/form-field';
+import { LineItem } from '@/components/storefront/line-item';
+import { OptionCard, OptionCardGroup } from '@/components/storefront/option-card';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { SplitActions } from '@/components/storefront/split-actions';
+import { StickyActionBar } from '@/components/storefront/sticky-action-bar';
+import { SubmitButton } from '@/components/storefront/submit-button';
+import { SuccessCheck } from '@/components/storefront/success-check';
 
 type ReturnRequestPageProps = { order?: Order };
 
@@ -46,6 +48,7 @@ export default function ReturnRequestPage({ order = SAMPLE_RETURN_ORDER }: Retur
     const [submitted, setSubmitted] = useState(false);
 
     const canSubmit = data.items.length > 0 && !!data.reason;
+    const headingText = `Order #${order.number} · ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left to request`;
 
     const toggleItem = (id: number, checked: boolean) =>
         setData('items', checked ? [...data.items, id] : data.items.filter((i) => i !== id));
@@ -58,7 +61,15 @@ export default function ReturnRequestPage({ order = SAMPLE_RETURN_ORDER }: Retur
         form.post(EXTRAS_ENDPOINTS.returnRequest(order.id), { preserveScroll: true, onSuccess: () => setSubmitted(true) });
     };
 
+    // Desktop button (inside the form, so a submit button works). The sticky
+    // bar below lives outside the form, so it keeps a plain button with onClick.
     const submitButton = (
+        <SubmitButton processing={processing} disabled={!canSubmit}>
+            Submit request
+        </SubmitButton>
+    );
+
+    const stickySubmitButton = (
         <Button
             type="button"
             disabled={!canSubmit || processing}
@@ -111,14 +122,10 @@ export default function ReturnRequestPage({ order = SAMPLE_RETURN_ORDER }: Retur
                     </FadeUp>
 
                     <FadeUp delay={0.55} className="w-full">
-                        <div className="grid w-full grid-cols-2 gap-3">
-                            <Button asChild variant="outline" className="h-12 rounded-full">
-                                <Link href="/products">Keep shopping</Link>
-                            </Button>
-                            <Button asChild className="h-12 rounded-full">
-                                <Link href={orderUrl}>Back to order</Link>
-                            </Button>
-                        </div>
+                        <SplitActions
+                            secondary={<Link href="/products">Keep shopping</Link>}
+                            primary={<Link href={orderUrl}>Back to order</Link>}
+                        />
                     </FadeUp>
                 </div>
             </FocusLayout>
@@ -133,12 +140,10 @@ export default function ReturnRequestPage({ order = SAMPLE_RETURN_ORDER }: Retur
             <form onSubmit={submit} className="mx-auto flex w-full max-w-2xl flex-col gap-4">
                 <PageHeading
                     title="Return or replace"
-                    description={`Order #${order.number} · ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left to request`}
-                    className="hidden lg:flex"
+                    description={headingText}
+                    mobileDescription={headingText}
+                    desktopOnly
                 />
-                <p className="text-muted-foreground text-sm lg:hidden">
-                    Order #{order.number} · {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left to request
-                </p>
 
                 <CheckoutSection step={1} title="Which items?">
                     <div className="grid gap-2.5">
@@ -219,7 +224,7 @@ export default function ReturnRequestPage({ order = SAMPLE_RETURN_ORDER }: Retur
             </form>
 
             {/* Phones: sticky button */}
-            <StickyActionBar>{submitButton}</StickyActionBar>
+            <StickyActionBar>{stickySubmitButton}</StickyActionBar>
         </FocusLayout>
     );
 }

@@ -1,24 +1,26 @@
 import { Head } from '@inertiajs/react';
 import { Check, MapPin, Share2, Star, Store as StoreIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
 
 import { Badge } from '@/components/ui/badge';
-import { SAMPLE_STORE_LIST } from '@/config/sample-stores';
+import { DEMO_CART_COUNT } from '@/config/sample/sample-data';
+import { SAMPLE_STORE_LIST } from '@/config/sample/sample-stores';
 import FocusLayout from '@/layouts/focus-layout';
 import { formatTime, storeStatus, todayHours } from '@/lib/store-hours';
 import { storeHref } from '@/lib/stores';
 import { cn } from '@/lib/utils';
 import type { StoreDetail } from '@/types/stores';
 
-import { Breadcrumbs } from '../useable-components/breadcrumbs';
-import { FadeUp } from '../useable-components/fade-up';
-import { HeaderIconButton } from '../useable-components/focus-header';
-import { LinkList } from '../useable-components/link-list';
-import { ProductGallery } from '../useable-components/product-gallery';
-import { StickyActionBar } from '../useable-components/sticky-action-bar';
-import { StoreActions } from '../useable-components/store-actions';
-import { StoreHoursList } from '../useable-components/store-hours-list';
-import { StoreMap } from '../useable-components/store-map';
+import { Breadcrumbs } from '@/components/storefront/breadcrumbs';
+import { FadeUp } from '@/components/storefront/fade-up';
+import { HeaderIconButton } from '@/components/storefront/focus-header';
+import { LinkList } from '@/components/storefront/link-list';
+import { PillList } from '@/components/storefront/pill-list';
+import { ProductGallery } from '@/components/storefront/product-gallery';
+import { StickyActionBar } from '@/components/storefront/sticky-action-bar';
+import { StoreActions } from '@/components/storefront/store-actions';
+import { StoreDetailBlock } from '@/components/storefront/store-detail-block';
+import { StoreHoursList } from '@/components/storefront/store-hours-list';
+import { StoreMap } from '@/components/storefront/store-map';
 
 type StoreDetailPageProps = {
     store?: StoreDetail;
@@ -27,19 +29,10 @@ type StoreDetailPageProps = {
     cartCount?: number;
 };
 
-function Block({ title, children }: { title: string; children: ReactNode }) {
-    return (
-        <section className="flex flex-col gap-3">
-            <h3 className="text-base font-semibold">{title}</h3>
-            {children}
-        </section>
-    );
-}
-
 export default function StoreDetailPage({
     store = SAMPLE_STORE_LIST[0],
     otherStores = SAMPLE_STORE_LIST.slice(1),
-    cartCount = 2,
+    cartCount = DEMO_CART_COUNT,
 }: StoreDetailPageProps) {
     const status = storeStatus(store);
     const today = todayHours(store);
@@ -143,37 +136,29 @@ export default function StoreDetailPage({
                     </div>
 
                     {store.description && (
-                        <Block title="About this store">
+                        <StoreDetailBlock title="About this store">
                             <p className="text-muted-foreground text-sm leading-relaxed">{store.description}</p>
-                        </Block>
+                        </StoreDetailBlock>
                     )}
 
                     {store.services && store.services.length > 0 && (
-                        <Block title="Services">
-                            <ul className="flex flex-wrap gap-2">
-                                {store.services.map((service) => (
-                                    <li key={service}>
-                                        <Badge variant="secondary" className="rounded-full px-3 py-1.5 text-xs font-medium">
-                                            {service}
-                                        </Badge>
-                                    </li>
-                                ))}
-                            </ul>
-                        </Block>
+                        <StoreDetailBlock title="Services">
+                            <PillList variant="secondary" items={store.services.map((service) => ({ label: service }))} />
+                        </StoreDetailBlock>
                     )}
 
                     {store.hours && store.hours.length > 0 && (
-                        <Block title="Opening hours">
+                        <StoreDetailBlock title="Opening hours">
                             <StoreHoursList hours={store.hours} />
-                        </Block>
+                        </StoreDetailBlock>
                     )}
 
-                    <Block title="Find us">
+                    <StoreDetailBlock title="Find us">
                         <StoreMap store={store} />
-                    </Block>
+                    </StoreDetailBlock>
 
                     {store.facilities && store.facilities.length > 0 && (
-                        <Block title="Facilities">
+                        <StoreDetailBlock title="Facilities">
                             <ul className="grid gap-2.5 sm:grid-cols-2">
                                 {store.facilities.map((facility) => (
                                     <li key={facility} className="flex items-center gap-2.5 text-sm">
@@ -184,19 +169,13 @@ export default function StoreDetailPage({
                                     </li>
                                 ))}
                             </ul>
-                        </Block>
+                        </StoreDetailBlock>
                     )}
 
                     {store.brands && store.brands.length > 0 && (
-                        <Block title="Brands available">
-                            <ul className="flex flex-wrap gap-2">
-                                {store.brands.map((brand) => (
-                                    <li key={brand} className="bg-muted rounded-full px-3 py-1.5 text-xs font-medium">
-                                        {brand}
-                                    </li>
-                                ))}
-                            </ul>
-                        </Block>
+                        <StoreDetailBlock title="Brands available">
+                            <PillList variant="secondary" items={store.brands.map((brand) => ({ label: brand }))} />
+                        </StoreDetailBlock>
                     )}
                 </div>
             </div>

@@ -15,3 +15,8 @@ export function useMediaQuery(query: string): boolean {
 
     return matches;
 }
+
+/** Phones and small tablets (below the md breakpoint). */
+export function useIsMobile(): boolean {
+    return useMediaQuery('(max-width: 767px)');
+}

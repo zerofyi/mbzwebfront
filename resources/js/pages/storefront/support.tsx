@@ -1,34 +1,29 @@
 import { Head } from '@inertiajs/react';
 
 import { FAQS, SUPPORT } from '@/config/commerce';
-import FocusLayout from '@/layouts/focus-layout';
 
-import { ContactOptions } from '../useable-components/contact-options';
-import { FaqList } from '../useable-components/faq-list';
-import { PageHeading } from '../useable-components/page-heading';
+import { ContactOptions } from '@/components/storefront/contact-options';
+import { FaqList } from '@/components/storefront/faq-list';
+import { FocusPageShell } from '@/components/storefront/focus-page-shell';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { SectionHeading } from '@/components/storefront/section-heading';
 
 export default function SupportPage() {
     return (
-        <FocusLayout title="Help & support" backHref="/account">
+        <FocusPageShell title="Help & support" backHref="/">
             <Head title="Help & support - Mobile Bazar" />
 
             <div className="flex flex-col gap-6 md:gap-8">
-                <PageHeading
-                    title="Help & support"
-                    description={`We are here ${SUPPORT.hours}.`}
-                    className="hidden lg:flex"
-                />
+                <PageHeading title="Help & support" description={`We are here ${SUPPORT.hours}.`} desktopOnly />
 
-                <section aria-label="Contact us" className="flex flex-col gap-3">
-                    <h2 className="text-lg font-semibold tracking-tight">Talk to us</h2>
+                <SectionHeading title="Talk to us" ariaLabel="Contact us">
                     <ContactOptions />
-                </section>
+                </SectionHeading>
 
-                <section aria-label="Frequently asked questions" className="flex flex-col gap-3">
-                    <h2 className="text-lg font-semibold tracking-tight">Frequently asked questions</h2>
+                <SectionHeading title="Frequently asked questions" ariaLabel="Frequently asked questions">
                     <FaqList items={FAQS} />
-                </section>
+                </SectionHeading>
             </div>
-        </FocusLayout>
+        </FocusPageShell>
     );
 }

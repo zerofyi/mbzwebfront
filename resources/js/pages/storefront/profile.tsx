@@ -1,60 +1,28 @@
 import { Head, useForm } from '@inertiajs/react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Loader2 } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import type { FormEvent } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { ACCOUNT_ENDPOINTS } from '@/config/account';
-import { SAMPLE_USER } from '@/config/sample-data';
+import { SAMPLE_USER } from '@/config/sample/sample-data';
 import { BACKEND_ENABLED } from '@/config/storefront';
-import FocusLayout from '@/layouts/focus-layout';
-import type { User } from '@/types/storefront';
+import { useFlash } from '@/hooks/use-flash';
+import type { Shopper } from '@/types/storefront';
 
-import { PageHeading } from '../useable-components/page-heading';
-import { PasswordField } from '../useable-components/password-field';
-import { TextField } from '../useable-components/text-field';
+import { FocusPageShell } from '@/components/storefront/focus-page-shell';
+import { FormCard } from '@/components/storefront/form-card';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { PasswordField } from '@/components/storefront/password-field';
+import { Saved } from '@/components/storefront/saved-feedback';
+import { SubmitButton } from '@/components/storefront/submit-button';
+import { TextField } from '@/components/storefront/text-field';
 
-type ProfilePageProps = { user?: User };
-
-/** true for a moment after you call the setter. */
-function useFlash(ms = 2500): [boolean, () => void] {
-    const [on, setOn] = useState(false);
-
-    useEffect(() => {
-        if (!on) return;
-        const t = setTimeout(() => setOn(false), ms);
-        return () => clearTimeout(t);
-    }, [on, ms]);
-
-    return [on, () => setOn(true)];
-}
-
-function Saved({ show }: { show: boolean }) {
-    return (
-        <AnimatePresence initial={false}>
-            {show && (
-                <motion.p
-                    key="saved"
-                    role="status"
-                    initial={{ opacity: 0, y: -4, height: 0 }}
-                    animate={{ opacity: 1, y: 0, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="overflow-hidden text-center text-sm font-medium text-green-600"
-                >
-                    Changes saved
-                </motion.p>
-            )}
-        </AnimatePresence>
-    );
-}
+type ProfilePageProps = { user?: Shopper | null };
 
 export default function ProfilePage({ user = SAMPLE_USER }: ProfilePageProps) {
+    const shopper = user ?? SAMPLE_USER;
     const profile = useForm({
-        name: user.name,
-        phone: (user.phone ?? '').replace(/\D/g, '').slice(-10),
-        email: user.email ?? '',
+        name: shopper.name,
+        phone: (shopper.phone ?? '').replace(/\D/g, '').slice(-10),
+        email: shopper.email ?? '',
     });
 
     const password = useForm({
@@ -88,15 +56,13 @@ export default function ProfilePage({ user = SAMPLE_USER }: ProfilePageProps) {
     };
 
     return (
-        <FocusLayout title="Edit profile" backHref="/account">
+        <FocusPageShell title="Edit profile" backHref="/account">
             <Head title="Edit profile - Mobile Bazar" />
 
             <div className="mx-auto flex w-full max-w-xl flex-col gap-5">
-                <PageHeading title="Edit profile" className="hidden lg:flex" />
+                <PageHeading title="Edit profile" desktopOnly />
 
-                <Card className="gap-5 rounded-2xl p-4 shadow-none md:p-6">
-                    <h2 className="text-base font-semibold">Personal details</h2>
-
+                <FormCard title="Personal details">
                     <form onSubmit={saveProfile} className="space-y-4">
                         <TextField
                             id="name"
@@ -132,17 +98,12 @@ export default function ProfilePage({ user = SAMPLE_USER }: ProfilePageProps) {
                             onChange={(e) => profile.setData('email', e.target.value)}
                         />
 
-                        <Button type="submit" disabled={profile.processing} className="h-12 w-full rounded-full text-base">
-                            {profile.processing && <Loader2 className="size-4 animate-spin" />}
-                            Save changes
-                        </Button>
+                        <SubmitButton processing={profile.processing}>Save changes</SubmitButton>
                         <Saved show={profileSaved} />
                     </form>
-                </Card>
+                </FormCard>
 
-                <Card className="gap-5 rounded-2xl p-4 shadow-none md:p-6">
-                    <h2 className="text-base font-semibold">Change password</h2>
-
+                <FormCard title="Change password">
                     <form onSubmit={savePassword} className="space-y-4">
                         <PasswordField
                             id="current_password"
@@ -154,7 +115,7 @@ export default function ProfilePage({ user = SAMPLE_USER }: ProfilePageProps) {
                             onChange={(e) => password.setData('current_password', e.target.value)}
                         />
                         <PasswordField
-                            id="new_password"
+                            id="password"
                             label="New password"
                             autoComplete="new-password"
                             required
@@ -164,7 +125,7 @@ export default function ProfilePage({ user = SAMPLE_USER }: ProfilePageProps) {
                             onChange={(e) => password.setData('password', e.target.value)}
                         />
                         <PasswordField
-                            id="new_password_confirmation"
+                            id="password_confirmation"
                             label="Confirm new password"
                             autoComplete="new-password"
                             required
@@ -173,19 +134,13 @@ export default function ProfilePage({ user = SAMPLE_USER }: ProfilePageProps) {
                             onChange={(e) => password.setData('password_confirmation', e.target.value)}
                         />
 
-                        <Button
-                            type="submit"
-                            variant="outline"
-                            disabled={password.processing}
-                            className="h-12 w-full rounded-full text-base"
-                        >
-                            {password.processing && <Loader2 className="size-4 animate-spin" />}
+                        <SubmitButton processing={password.processing} variant="outline">
                             Update password
-                        </Button>
+                        </SubmitButton>
                         <Saved show={passwordSaved} />
                     </form>
-                </Card>
+                </FormCard>
             </div>
-        </FocusLayout>
+        </FocusPageShell>
     );
 }

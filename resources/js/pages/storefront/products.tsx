@@ -1,22 +1,27 @@
+import { useMemo } from 'react';
 import { Head, usePage } from '@inertiajs/react';
 import { SearchX } from 'lucide-react';
 
-import { SAMPLE_PRODUCTS, samplePaginated } from '@/config/sample-data';
+import { BACKEND_ENABLED } from '@/config/storefront';
+import { DEMO_CART_COUNT, SAMPLE_PRODUCTS } from '@/config/sample/sample-data';
 import { useNavigationLoading } from '@/hooks/use-navigation-loading';
 import FocusLayout from '@/layouts/focus-layout';
+import { applyDemoFilters, demoListingTitle, splitUrl } from '@/lib/filters';
+import { samplePaginated } from '@/lib/pagination';
 import type { Paginated, Product } from '@/types/storefront';
 
-import { ActiveFilters } from '../useable-components/active-filters';
-import { Breadcrumbs, type Crumb } from '../useable-components/breadcrumbs';
-import { CartIconButton } from '../useable-components/cart-icon-button';
-import { EmptyState } from '../useable-components/empty-state';
-import { PageHeading } from '../useable-components/page-heading';
-import { Pagination } from '../useable-components/pagination';
-import { ProductGrid } from '../useable-components/product-grid';
-import { ProductGridSkeleton } from '../useable-components/product-skeletons';
-import { ResultsFade } from '../useable-components/results-fade';
-import { SearchFilterBar } from '../useable-components/search-filter-bar';
-import { SortSelect } from '../useable-components/sort-select';
+import { ActiveFilters } from '@/components/storefront/active-filters';
+import { Breadcrumbs, type Crumb } from '@/components/storefront/breadcrumbs';
+import { CartIconButton } from '@/components/storefront/cart-icon-button';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { Pagination } from '@/components/storefront/pagination';
+import { ProductGrid } from '@/components/storefront/product-grid';
+import { ProductGridSkeleton } from '@/components/storefront/product-skeletons';
+import { ResultsCount } from '@/components/storefront/results-count';
+import { ResultsFade } from '@/components/storefront/results-fade';
+import { SearchFilterBar } from '@/components/storefront/search-filter-bar';
+import { SortSelect } from '@/components/storefront/sort-select';
 
 type ProductsPageProps = {
     /** "Mobiles", "Deals", "Results for iphone"... */
@@ -29,46 +34,58 @@ type ProductsPageProps = {
 
 /** One listing page for products, categories, brands, deals and search. */
 export default function ProductsPage({
-    title = 'All products',
+    title,
     description,
-    products = samplePaginated(SAMPLE_PRODUCTS),
+    products,
     breadcrumbs,
-    cartCount = 2,
+    cartCount = DEMO_CART_COUNT,
 }: ProductsPageProps) {
     const { url } = usePage();
     // true while a filter / sort / page change is loading
     const loading = useNavigationLoading();
 
-    const crumbs = breadcrumbs ?? [{ label: 'Home', href: '/' }, { label: title }];
+    // Demo mode: the sample catalog is filtered client-side from the URL
+    // params (?q, ?category, ?deal, filter-sheet params) and the title is
+    // derived from them. The live backend owns filtering once
+    // BACKEND_ENABLED is true, so this never runs then.
+    const demo = useMemo(() => {
+        if (BACKEND_ENABLED) return null;
+        const { search } = splitUrl(url);
+        return {
+            listing: samplePaginated(applyDemoFilters(SAMPLE_PRODUCTS, search)),
+            title: demoListingTitle(search),
+        };
+    }, [url]);
+
+    const listing = demo?.listing ?? products ?? samplePaginated(SAMPLE_PRODUCTS);
+    const pageTitle = demo?.title ?? title ?? 'All products';
+
+    const crumbs = breadcrumbs ?? [{ label: 'Home', href: '/' }, { label: pageTitle }];
 
     return (
         <FocusLayout
-            title={title}
+            title={pageTitle}
             backHref="/"
             cartCount={cartCount}
             actions={<CartIconButton count={cartCount} />}
         >
-            <Head title={`${title} - Mobile Bazar`} />
+            <Head title={`${pageTitle} - Mobile Bazar`} />
 
             <div className="flex flex-col gap-4 md:gap-5">
                 <Breadcrumbs items={crumbs} />
 
                 {/* Desktop heading (phones show the title in the top bar) */}
                 <PageHeading
-                    title={title}
-                    description={description ?? `${products.total} products`}
-                    className="hidden lg:flex"
+                    title={pageTitle}
+                    description={description ?? `${listing.total} products`}
+                    desktopOnly
                 />
 
                 {/* Phones: search + filter. Desktop has them in the navbar. */}
                 <SearchFilterBar className="lg:hidden" />
 
                 <div className="flex items-center justify-between gap-3">
-                    <p className="text-muted-foreground text-sm">
-                        {products.from && products.to
-                            ? `${products.from}-${products.to} of ${products.total} products`
-                            : 'No results'}
-                    </p>
+                    <ResultsCount from={listing.from} to={listing.to} total={listing.total} />
                     <SortSelect />
                 </div>
 
@@ -76,10 +93,10 @@ export default function ProductsPage({
 
                 {loading ? (
                     <ProductGridSkeleton count={8} showTitle={false} />
-                ) : products.data.length > 0 ? (
+                ) : listing.data.length > 0 ? (
                     <ResultsFade id={url}>
-                        <ProductGrid products={products.data} />
-                        <Pagination paginator={products} className="mt-4" />
+                        <ProductGrid products={listing.data} />
+                        <Pagination paginator={listing} className="mt-4" />
                     </ResultsFade>
                 ) : (
                     <EmptyState

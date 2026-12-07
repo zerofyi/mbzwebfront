@@ -1,22 +1,9 @@
 import { Head, Link } from '@inertiajs/react';
-import { AnimatePresence, motion } from 'motion/react';
-import {
-    Check,
-    Heart,
-    LifeBuoy,
-    MoreVertical,
-    RotateCcw,
-    Share2,
-    ShieldCheck,
-    ShoppingCart,
-    Star,
-    Truck,
-    Zap,
-} from 'lucide-react';
-import { useState, type MouseEvent, type ReactNode } from 'react';
+import { Heart, LifeBuoy, MoreVertical, RotateCcw, Share2, ShieldCheck, ShoppingCart, Truck } from 'lucide-react';
+import { motion } from 'motion/react';
+import { useState, type MouseEvent } from 'react';
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Badge } from '@/components/ui/badge';
+import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -26,26 +13,27 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import { SUPPORT } from '@/config/commerce';
-import { SAMPLE_PRODUCTS, SAMPLE_PRODUCT_DETAIL } from '@/config/sample-data';
+import { DEMO_CART_COUNT, SAMPLE_PRODUCTS, SAMPLE_PRODUCT_DETAIL } from '@/config/sample/sample-data';
 import { useCartActions } from '@/hooks/use-cart-actions';
 import FocusLayout from '@/layouts/focus-layout';
 import { flyToCart } from '@/lib/cart-feedback';
-import { formatCompact } from '@/lib/format';
 import { SPRING_POP } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import type { Product, ProductDetail } from '@/types/storefront';
 
-import { Breadcrumbs } from '../useable-components/breadcrumbs';
-import { CartIconButton } from '../useable-components/cart-icon-button';
-import { DeviceHealth } from '../useable-components/device-health';
-import { HeaderIconButton } from '../useable-components/focus-header';
-import { OptionChips } from '../useable-components/option-chips';
-import { PriceTag } from '../useable-components/price-tag';
-import { ProductGallery } from '../useable-components/product-gallery';
-import { ProductRail } from '../useable-components/product-rail';
-import { SpecList } from '../useable-components/spec-list';
-import { StickyActionBar } from '../useable-components/sticky-action-bar';
-import { WhatsAppIcon } from '../useable-components/whatsapp-icon';
+import { BuyActionCluster } from '@/components/storefront/buy-action-cluster';
+import { CartIconButton } from '@/components/storefront/cart-icon-button';
+import { BulletList, DetailAccordionItem } from '@/components/storefront/detail-accordion-item';
+import { DeviceHealth } from '@/components/storefront/device-health';
+import { HeaderIconButton } from '@/components/storefront/focus-header';
+import { HomeBreadcrumbs } from '@/components/storefront/home-breadcrumbs';
+import { OptionChips } from '@/components/storefront/option-chips';
+import { PriceTag } from '@/components/storefront/price-tag';
+import { ProductFactChips } from '@/components/storefront/product-fact-chips';
+import { ProductGallery } from '@/components/storefront/product-gallery';
+import { ProductRail } from '@/components/storefront/product-rail';
+import { SpecList } from '@/components/storefront/spec-list';
+import { StickyActionBar } from '@/components/storefront/sticky-action-bar';
 
 type ProductDetailPageProps = {
     product?: ProductDetail;
@@ -53,20 +41,12 @@ type ProductDetailPageProps = {
     cartCount?: number;
 };
 
-function Chip({ children }: { children: ReactNode }) {
-    return (
-        <Badge variant="outline" className="h-8 gap-1.5 rounded-full px-3 text-xs font-medium sm:text-sm">
-            {children}
-        </Badge>
-    );
-}
-
 export default function ProductDetailPage({
     product = SAMPLE_PRODUCT_DETAIL,
     related = SAMPLE_PRODUCTS.slice(0, 6),
-    cartCount = 2,
+    cartCount = DEMO_CART_COUNT,
 }: ProductDetailPageProps) {
-    const { addToCart, buyNow, toggleWishlist } = useCartActions();
+    const { addToCart, toggleWishlist } = useCartActions();
 
     const [color, setColor] = useState<string | null>(product.colors?.[0] ?? null);
     const [storage, setStorage] = useState<string | null>(product.storage?.[0] ?? null);
@@ -101,8 +81,8 @@ export default function ProductDetailPage({
     };
 
     const outOfStock = product.stock === 0;
-    const lowStock = product.stock != null && product.stock > 0 && product.stock <= 3;
-    const isUsed = product.condition === 'used' || product.batteryHealth != null;
+    // Only the condition decides "used": new phones also report battery health (100%).
+    const isUsed = product.condition === 'used';
 
     const chatUrl = `https://wa.me/${SUPPORT.whatsapp}?text=${encodeURIComponent(
         `Hi, I am interested in ${product.name}`,
@@ -147,79 +127,15 @@ export default function ProductDetailPage({
      * [ cart icon ] [ WhatsApp ] [ Buy now ]
      */
     const buyButtons = (
-        <>
-            {/*
-              Add to cart: icon only. After adding, it becomes a green tick that
-              opens the cart. The box has a fixed size, so nothing shifts while
-              the icon swaps.
-            */}
-            <div className="relative size-12 shrink-0">
-                <AnimatePresence initial={false}>
-                    <motion.div
-                        key={added ? 'added' : 'add'}
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        transition={{ duration: 0.14 }}
-                        className="absolute inset-0"
-                    >
-                        {added ? (
-                            <Button
-                                asChild
-                                variant="outline"
-                                size="icon"
-                                className="size-12 rounded-full border-green-600 text-green-600 shadow-none hover:text-green-600"
-                            >
-                                <Link href="/cart" aria-label="Added to cart. Go to cart" title="Added. Go to cart">
-                                    <Check className="size-5" strokeWidth={2.5} />
-                                </Link>
-                            </Button>
-                        ) : (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="icon"
-                                disabled={outOfStock}
-                                onClick={handleAdd}
-                                aria-label="Add to cart"
-                                title="Add to cart"
-                                className="border-primary text-primary hover:text-primary size-12 rounded-full shadow-none"
-                            >
-                                <ShoppingCart className="size-5" />
-                            </Button>
-                        )}
-                    </motion.div>
-                </AnimatePresence>
-            </div>
-
-            {/* WhatsApp */}
-            <Button
-                asChild
-                variant="outline"
-                size="icon"
-                className="size-12 shrink-0 rounded-full border-[#25D366] text-[#25D366] shadow-none hover:text-[#25D366]"
-            >
-                <a
-                    href={chatUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="Chat with us on WhatsApp"
-                    title="Chat on WhatsApp"
-                >
-                    <WhatsAppIcon className="size-6" />
-                </a>
-            </Button>
-
-            <Button
-                type="button"
-                disabled={outOfStock}
-                onClick={() => buyNow(product.id)}
-                className="h-12 flex-1 rounded-full text-base"
-            >
-                <Zap className="size-5" />
-                Buy now
-            </Button>
-        </>
+        <BuyActionCluster
+            productId={product.id}
+            color={color}
+            storage={storage}
+            added={added}
+            outOfStock={outOfStock}
+            chatUrl={chatUrl}
+            onAdd={handleAdd}
+        />
     );
 
     return (
@@ -238,13 +154,9 @@ export default function ProductDetailPage({
         >
             <Head title={`${product.name} - Mobile Bazar`} />
 
-            <Breadcrumbs
+            <HomeBreadcrumbs
                 className="mb-4"
-                items={[
-                    { label: 'Home', href: '/' },
-                    { label: 'Mobiles', href: '/mobiles' },
-                    { label: product.name },
-                ]}
+                items={[{ label: 'Mobiles', href: '/products?category=mobiles' }, { label: product.name }]}
             />
 
             <div className="lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
@@ -296,33 +208,7 @@ export default function ProductDetailPage({
                     </div>
 
                     {/* Quick facts */}
-                    <div className="flex flex-wrap gap-2">
-                        {outOfStock && <Chip>Out of stock</Chip>}
-                        {lowStock && <Chip>{product.stock} left</Chip>}
-                        {product.condition && (
-                            <Chip>
-                                {product.condition === 'used'
-                                    ? `Used${product.grade ? ` · ${product.grade}` : ''}`
-                                    : 'New'}
-                            </Chip>
-                        )}
-                        {product.batteryHealth != null && <Chip>Battery {product.batteryHealth}%</Chip>}
-
-                        {/* The rating chip opens the reviews page */}
-                        {product.rating != null && (
-                            <Link href={`${product.href}/reviews`} aria-label="See all reviews">
-                                <Chip>
-                                    <Star className="size-4 fill-amber-400 text-amber-400" />
-                                    {product.rating.toFixed(1)}
-                                    {product.reviews != null && (
-                                        <span className="text-muted-foreground font-normal">
-                                            ({formatCompact(product.reviews)} reviews)
-                                        </span>
-                                    )}
-                                </Chip>
-                            </Link>
-                        )}
-                    </div>
+                    <ProductFactChips product={product} />
 
                     <Separator />
 
@@ -346,58 +232,42 @@ export default function ProductDetailPage({
 
                     <Accordion type="multiple" defaultValue={['description']}>
                         {product.description && (
-                            <AccordionItem value="description">
-                                <AccordionTrigger className="text-base font-semibold">Description</AccordionTrigger>
-                                <AccordionContent className="text-muted-foreground text-sm leading-relaxed">
-                                    {product.description}
-                                    {product.highlights && product.highlights.length > 0 && (
-                                        <ul className="mt-3 list-disc space-y-1.5 pl-5">
-                                            {product.highlights.map((h) => (
-                                                <li key={h}>{h}</li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                </AccordionContent>
-                            </AccordionItem>
+                            <DetailAccordionItem
+                                value="description"
+                                title="Description"
+                                contentClassName="text-muted-foreground text-sm leading-relaxed"
+                            >
+                                {product.description}
+                                {product.highlights && product.highlights.length > 0 && (
+                                    <BulletList items={product.highlights} className="mt-3 space-y-1.5" />
+                                )}
+                            </DetailAccordionItem>
                         )}
                         {product.specs && product.specs.length > 0 && (
-                            <AccordionItem value="specs">
-                                <AccordionTrigger className="text-base font-semibold">Specifications</AccordionTrigger>
-                                <AccordionContent>
-                                    <SpecList groups={product.specs} />
-                                </AccordionContent>
-                            </AccordionItem>
+                            <DetailAccordionItem value="specs" title="Specifications">
+                                <SpecList groups={product.specs} />
+                            </DetailAccordionItem>
                         )}
                         {product.inBox && product.inBox.length > 0 && (
-                            <AccordionItem value="box">
-                                <AccordionTrigger className="text-base font-semibold">What is in the box</AccordionTrigger>
-                                <AccordionContent>
-                                    <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
-                                        {product.inBox.map((item) => (
-                                            <li key={item}>{item}</li>
-                                        ))}
-                                    </ul>
-                                </AccordionContent>
-                            </AccordionItem>
+                            <DetailAccordionItem value="box" title="What is in the box">
+                                <BulletList items={product.inBox} />
+                            </DetailAccordionItem>
                         )}
-                        <AccordionItem value="service" className="border-b-0">
-                            <AccordionTrigger className="text-base font-semibold">Delivery &amp; warranty</AccordionTrigger>
-                            <AccordionContent>
-                                <ul className="space-y-3">
-                                    {service.map(({ icon: Icon, title, text }) => (
-                                        <li key={title} className="flex items-start gap-3">
-                                            <span className="bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-full">
-                                                <Icon className="size-4" />
-                                            </span>
-                                            <div>
-                                                <p className="text-sm font-medium">{title}</p>
-                                                {text && <p className="text-muted-foreground text-xs">{text}</p>}
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </AccordionContent>
-                        </AccordionItem>
+                        <DetailAccordionItem value="service" title="Delivery &amp; warranty" className="border-b-0">
+                            <ul className="space-y-3">
+                                {service.map(({ icon: Icon, title, text }) => (
+                                    <li key={title} className="flex items-start gap-3">
+                                        <span className="bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-full">
+                                            <Icon className="size-4" />
+                                        </span>
+                                        <div>
+                                            <p className="text-sm font-medium">{title}</p>
+                                            {text && <p className="text-muted-foreground text-xs">{text}</p>}
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </DetailAccordionItem>
                     </Accordion>
                 </div>
             </div>

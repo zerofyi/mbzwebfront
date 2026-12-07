@@ -3,28 +3,31 @@ import { Store as StoreIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { unsplash } from '@/config/demo-images';
+import { unsplash } from '@/config/sample/demo-images';
 import { ABOUT } from '@/config/info';
-import { SAMPLE_STORE_LIST } from '@/config/sample-stores';
+import { DEMO_CART_COUNT } from '@/config/sample/sample-data';
+import { SAMPLE_STORE_LIST } from '@/config/sample/sample-stores';
 import { STORE_NAME } from '@/config/storefront';
-import FocusLayout from '@/layouts/focus-layout';
 
-import { AppImage } from '../useable-components/app-image';
-import { BenefitList } from '../useable-components/benefit-list';
-import { PageHeading } from '../useable-components/page-heading';
+import { AppImage } from '@/components/storefront/app-image';
+import { BenefitList } from '@/components/storefront/benefit-list';
+import { FocusPageShell } from '@/components/storefront/focus-page-shell';
+import { IconBadge } from '@/components/storefront/icon-badge';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { SectionHeading } from '@/components/storefront/section-heading';
 
 type AboutPageProps = {
     storeCount?: number;
     cartCount?: number;
 };
 
-export default function AboutPage({ storeCount = SAMPLE_STORE_LIST.length, cartCount = 2 }: AboutPageProps) {
+export default function AboutPage({ storeCount = SAMPLE_STORE_LIST.length, cartCount = DEMO_CART_COUNT }: AboutPageProps) {
     return (
-        <FocusLayout title="About us" backHref="/account" cartCount={cartCount}>
+        <FocusPageShell title="About us" backHref="/" cartCount={cartCount}>
             <Head title={`About us - ${STORE_NAME}`} />
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 md:gap-10">
-                <PageHeading title="About us" className="hidden lg:flex" />
+                <PageHeading title="About us" desktopOnly />
 
                 {/* Hero */}
                 <div className="relative isolate overflow-hidden rounded-3xl bg-neutral-900 text-white">
@@ -58,19 +61,16 @@ export default function AboutPage({ storeCount = SAMPLE_STORE_LIST.length, cartC
                 </section>
 
                 {/* Why us */}
-                <section className="flex flex-col gap-3">
-                    <h2 className="text-lg font-semibold tracking-tight">Why {STORE_NAME}</h2>
+                <SectionHeading title={`Why ${STORE_NAME}`}>
                     <BenefitList
                         items={ABOUT.values.map((v) => ({ icon: v.icon, title: v.title, text: v.text }))}
                     />
-                </section>
+                </SectionHeading>
 
                 {/* Visit us */}
                 <Card className="gap-4 rounded-2xl p-5 shadow-none md:p-6">
                     <div className="flex items-center gap-3">
-                        <span className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-full">
-                            <StoreIcon className="size-5" />
-                        </span>
+                        <IconBadge icon={StoreIcon} size="lg" tone="primary" />
                         <div>
                             <h2 className="font-semibold">Come and see for yourself</h2>
                             <p className="text-muted-foreground text-sm">
@@ -89,6 +89,6 @@ export default function AboutPage({ storeCount = SAMPLE_STORE_LIST.length, cartC
                     </div>
                 </Card>
             </div>
-        </FocusLayout>
+        </FocusPageShell>
     );
 }

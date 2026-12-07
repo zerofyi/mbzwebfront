@@ -2,28 +2,18 @@ import { Head } from '@inertiajs/react';
 import { MapPin, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-import { SAMPLE_ADDRESSES } from '@/config/sample-commerce';
+import { SAMPLE_ADDRESSES } from '@/config/sample/sample-commerce';
 import { useAccountActions } from '@/hooks/use-account-actions';
-import FocusLayout from '@/layouts/focus-layout';
 import type { Address } from '@/types/commerce';
 
-import { AddressCard } from '../useable-components/address-card';
-import { AddressFormSheet } from '../useable-components/address-form-sheet';
-import { AnimatedItem, AnimatedList } from '../useable-components/animated-list';
-import { EmptyState } from '../useable-components/empty-state';
-import { HeaderIconButton } from '../useable-components/focus-header';
-import { PageHeading } from '../useable-components/page-heading';
+import { AddressCard } from '@/components/storefront/address-card';
+import { AddressFormSheet } from '@/components/storefront/address-form-sheet';
+import { AnimatedItem, AnimatedList } from '@/components/storefront/animated-list';
+import { ConfirmDialog } from '@/components/storefront/confirm-dialog';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { FocusPageShell } from '@/components/storefront/focus-page-shell';
+import { PageAction } from '@/components/storefront/page-action';
+import { PageHeading } from '@/components/storefront/page-heading';
 
 type AddressesPageProps = { addresses?: Address[] };
 
@@ -68,27 +58,18 @@ export default function AddressesPage({ addresses = SAMPLE_ADDRESSES }: Addresse
     };
 
     return (
-        <FocusLayout
+        <FocusPageShell
             title="Saved addresses"
             backHref="/account"
-            actions={
-                <HeaderIconButton aria-label="Add new address" onClick={openAdd}>
-                    <Plus className="size-5" />
-                </HeaderIconButton>
-            }
+            actions={<PageAction mode="icon" label="Add new address" ariaLabel="Add new address" icon={Plus} onClick={openAdd} />}
         >
             <Head title="Saved addresses - Mobile Bazar" />
 
             <div className="flex flex-col gap-5">
                 <PageHeading
                     title="Saved addresses"
-                    className="hidden lg:flex"
-                    actions={
-                        <Button type="button" size="sm" className="rounded-full" onClick={openAdd}>
-                            <Plus className="size-4" />
-                            Add new
-                        </Button>
-                    }
+                    desktopOnly
+                    actions={<PageAction label="Add new" icon={Plus} onClick={openAdd} />}
                 />
 
                 {list.length > 0 ? (
@@ -106,38 +87,29 @@ export default function AddressesPage({ addresses = SAMPLE_ADDRESSES }: Addresse
                         ))}
                     </AnimatedList>
                 ) : (
-                    <div>
-                        <EmptyState
-                            icon={MapPin}
-                            title="No saved addresses"
-                            description="Add an address so checkout is faster next time."
-                        />
-                        <div className="-mt-8 flex justify-center">
-                            <Button type="button" className="rounded-full px-6" onClick={openAdd}>
-                                <Plus className="size-4" />
-                                Add address
-                            </Button>
-                        </div>
-                    </div>
+                    <EmptyState
+                        icon={MapPin}
+                        title="No saved addresses"
+                        description="Add an address so checkout is faster next time."
+                        action={{ label: 'Add address', onAction: () => setSheetOpen(true) }}
+                    />
                 )}
             </div>
 
             <AddressFormSheet open={sheetOpen} onOpenChange={setSheetOpen} address={editing} onSaved={handleSaved} />
 
-            <AlertDialog open={!!deleting} onOpenChange={(open) => !open && setDeleting(null)}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Delete this address?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            {deleting ? `${deleting.line1}, ${deleting.city} will be removed from your saved addresses.` : ''}
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Keep it</AlertDialogCancel>
-                        <AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
-        </FocusLayout>
+            <ConfirmDialog
+                open={!!deleting}
+                onOpenChange={(open) => !open && setDeleting(null)}
+                title="Delete this address?"
+                description={
+                    deleting ? `${deleting.line1}, ${deleting.city} will be removed from your saved addresses.` : ''
+                }
+                confirmLabel="Delete"
+                cancelLabel="Keep it"
+                onConfirm={confirmDelete}
+                destructive
+            />
+        </FocusPageShell>
     );
 }

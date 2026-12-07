@@ -1,4 +1,5 @@
 import { BACKEND_ENABLED } from '@/config/storefront';
+import { createExternalStore } from '@/lib/store';
 
 /**
  * Small store (outside React) that powers the add-to-cart animation:
@@ -26,25 +27,14 @@ export type CartFeedback = {
 
 const EMPTY: CartFeedback = { pending: 0, bumpKey: 0, flights: [] };
 
-let state: CartFeedback = EMPTY;
+const store = createExternalStore<CartFeedback>(EMPTY);
+
+export const subscribeCartFeedback = store.subscribe;
+export const getCartFeedback = store.get;
+export const getServerCartFeedback = store.getServerSnapshot;
+
 let nextId = 1;
-const listeners = new Set<() => void>();
 const targets = new Set<HTMLElement>();
-
-const update = (next: CartFeedback) => {
-    state = next;
-    listeners.forEach((listener) => listener());
-};
-
-export const subscribeCartFeedback = (listener: () => void) => {
-    listeners.add(listener);
-    return () => {
-        listeners.delete(listener);
-    };
-};
-
-export const getCartFeedback = (): CartFeedback => state;
-export const getServerCartFeedback = (): CartFeedback => EMPTY;
 
 /** Cart icons register themselves so we know where to fly to. */
 export function registerCartTarget(el: HTMLElement): () => void {
@@ -74,12 +64,15 @@ const squareAround = (rect: DOMRect, size: number): Box => ({
 });
 
 /** The item arrived: count it (demo mode only) and trigger the bounce. */
-const land = (flights: Flight[]): CartFeedback => ({
-    // With the backend on, the real count comes from the server.
-    pending: BACKEND_ENABLED ? state.pending : state.pending + 1,
-    bumpKey: state.bumpKey + 1,
-    flights,
-});
+const land = (flights: Flight[]): CartFeedback => {
+    const prev = store.get();
+    return {
+        // With the backend on, the real count comes from the server.
+        pending: BACKEND_ENABLED ? prev.pending : prev.pending + 1,
+        bumpKey: prev.bumpKey + 1,
+        flights,
+    };
+};
 
 type FlyOptions = {
     /** Where the photo starts. */
@@ -100,14 +93,14 @@ export function flyToCart({ from, image, size }: FlyOptions): void {
 
     // No animation possible (or wanted): just count it.
     if (reduceMotion || !target || !source || source.width === 0) {
-        update(land(state.flights));
+        store.set(land(store.get().flights));
         return;
     }
 
-    update({
-        ...state,
+    store.set({
+        ...store.get(),
         flights: [
-            ...state.flights,
+            ...store.get().flights,
             {
                 id: nextId++,
                 image: image ?? null,
@@ -119,6 +112,6 @@ export function flyToCart({ from, image, size }: FlyOptions): void {
 }
 
 export function finishFlight(id: number): void {
-    if (!state.flights.some((flight) => flight.id === id)) return;
-    update(land(state.flights.filter((flight) => flight.id !== id)));
+    if (!store.get().flights.some((flight) => flight.id === id)) return;
+    store.set(land(store.get().flights.filter((flight) => flight.id !== id)));
 }

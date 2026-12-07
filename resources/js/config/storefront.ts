@@ -47,11 +47,11 @@ export const NAV_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
 
 /** Product category links. Used in the footer. */
 export const SHOP_LINKS: { label: string; href: string }[] = [
-    { label: 'Mobiles', href: '/mobiles' },
-    { label: 'Watches', href: '/watches' },
-    { label: 'Neckbands', href: '/neckbands' },
-    { label: 'Accessories', href: '/accessories' },
-    { label: 'Deals', href: '/deals' },
+    { label: 'Mobiles', href: '/products?category=mobiles' },
+    { label: 'Watches', href: '/products?category=smartwatches' },
+    { label: 'Neckbands', href: '/products?category=neckbands' },
+    { label: 'Accessories', href: '/products?category=accessories' },
+    { label: 'Deals', href: '/products?deal=1' },
 ];
 
 /** Tabs in the phone bottom navigation. Four works best. */
@@ -71,19 +71,7 @@ export const MENU_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
 ];
 
 /** Pages that show product listings. The filter sheet keeps you on these. */
-export const LISTING_PATHS = [
-    '/products',
-    '/search',
-    '/mobiles',
-    '/watches',
-    '/neckbands',
-    '/accessories',
-    '/earbuds',
-    '/chargers',
-    '/cables',
-    '/deals',
-    '/brands',
-];
+export const LISTING_PATHS = ['/products', '/search', '/brands'];
 
 export const SORT_OPTIONS: { value: string; label: string }[] = [
     { value: 'relevance', label: 'Relevance' },

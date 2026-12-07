@@ -1,17 +1,15 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Loader2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { COMMERCE_ENDPOINTS } from '@/config/commerce';
 
-import { AuthShell } from '../useable-components/auth-shell';
-import { FadeUp } from '../useable-components/fade-up';
-import { PasswordField } from '../useable-components/password-field';
-import { Stagger, StaggerItem } from '../useable-components/stagger';
-import { TextField } from '../useable-components/text-field';
+import { AuthForm } from '@/components/storefront/auth-form';
+import { PasswordField } from '@/components/storefront/password-field';
+import { StaggerItem } from '@/components/storefront/stagger';
+import { SubmitButton } from '@/components/storefront/submit-button';
+import { TextField } from '@/components/storefront/text-field';
 
 type LoginPageProps = {
     status?: string;
@@ -31,85 +29,74 @@ export default function LoginPage({ status, canResetPassword = true }: LoginPage
     };
 
     return (
-        <AuthShell
-            title="Welcome back"
-            subtitle="Log in to track orders and checkout faster."
-            footer={
-                <>
-                    New to Mobile Bazar?{' '}
-                    <Link href={COMMERCE_ENDPOINTS.register} className="text-primary font-medium">
-                        Create an account
-                    </Link>
-                </>
-            }
-        >
+        <>
             <Head title="Log in - Mobile Bazar" />
 
-            {status && (
-                <FadeUp y={-6} className="mb-4">
-                    <p role="status" className="rounded-xl bg-green-600/10 px-3 py-2 text-sm font-medium text-green-700 dark:text-green-400">
-                        {status}
-                    </p>
-                </FadeUp>
-            )}
+            <AuthForm
+                title="Welcome back"
+                subtitle="Log in to track orders and checkout faster."
+                status={status}
+                onSubmit={submit}
+                footer={
+                    <>
+                        New to Mobile Bazar?{' '}
+                        <Link href={COMMERCE_ENDPOINTS.register} className="text-primary font-medium">
+                            Create an account
+                        </Link>
+                    </>
+                }
+            >
+                <StaggerItem>
+                    <TextField
+                        id="email"
+                        label="Email"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        autoFocus
+                        required
+                        placeholder="you@example.com"
+                        value={data.email}
+                        error={errors.email}
+                        onChange={(e) => setData('email', e.target.value)}
+                    />
+                </StaggerItem>
 
-            <form onSubmit={submit}>
-                <Stagger gap={0.06} delay={0.1} className="space-y-4">
-                    <StaggerItem>
-                        <TextField
-                            id="email"
-                            label="Email"
-                            type="email"
-                            inputMode="email"
-                            autoComplete="email"
-                            autoFocus
-                            required
-                            placeholder="you@example.com"
-                            value={data.email}
-                            error={errors.email}
-                            onChange={(e) => setData('email', e.target.value)}
-                        />
-                    </StaggerItem>
+                <StaggerItem>
+                    <PasswordField
+                        id="password"
+                        label="Password"
+                        autoComplete="current-password"
+                        required
+                        placeholder="Enter your password"
+                        value={data.password}
+                        error={errors.password}
+                        onChange={(e) => setData('password', e.target.value)}
+                        labelAction={
+                            canResetPassword ? (
+                                <Link href={COMMERCE_ENDPOINTS.forgotPassword} className="text-primary text-xs font-medium">
+                                    Forgot password?
+                                </Link>
+                            ) : undefined
+                        }
+                    />
+                </StaggerItem>
 
-                    <StaggerItem>
-                        <PasswordField
-                            id="password"
-                            label="Password"
-                            autoComplete="current-password"
-                            required
-                            placeholder="Enter your password"
-                            value={data.password}
-                            error={errors.password}
-                            onChange={(e) => setData('password', e.target.value)}
-                            labelAction={
-                                canResetPassword ? (
-                                    <Link href={COMMERCE_ENDPOINTS.forgotPassword} className="text-primary text-xs font-medium">
-                                        Forgot password?
-                                    </Link>
-                                ) : undefined
-                            }
-                        />
-                    </StaggerItem>
+                <StaggerItem className="flex items-center gap-2">
+                    <Checkbox
+                        id="remember"
+                        checked={data.remember}
+                        onCheckedChange={(checked) => setData('remember', checked === true)}
+                    />
+                    <Label htmlFor="remember" className="font-normal">
+                        Keep me logged in
+                    </Label>
+                </StaggerItem>
 
-                    <StaggerItem className="flex items-center gap-2">
-                        <Checkbox
-                            id="remember"
-                            checked={data.remember}
-                            onCheckedChange={(checked) => setData('remember', checked === true)}
-                        />
-                        <Label htmlFor="remember" className="font-normal">
-                            Keep me logged in
-                        </Label>
-                    </StaggerItem>
-
-                    <StaggerItem>
-                        <Button type="submit" disabled={processing} className="h-12 w-full rounded-full text-base">
-                            {processing && <Loader2 className="size-4 animate-spin" />}
-                            Log in
-                        </Button>
-                    </StaggerItem>
-                </Stagger>
-            </form>
-        </AuthShell>
+                <StaggerItem>
+                    <SubmitButton processing={processing}>Log in</SubmitButton>
+                </StaggerItem>
+            </AuthForm>
+        </>
     );
 }

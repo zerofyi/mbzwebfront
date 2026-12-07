@@ -3,13 +3,14 @@ import { Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { PAYMENT_FAILED } from '@/config/info';
-import { SAMPLE_ORDERS } from '@/config/sample-commerce';
+import { SAMPLE_ORDERS } from '@/config/sample/sample-commerce';
 import FocusLayout from '@/layouts/focus-layout';
 import { formatPrice } from '@/lib/format';
 import type { Order } from '@/types/commerce';
 
-import { FadeUp } from '../useable-components/fade-up';
-import { FailureMark } from '../useable-components/failure-mark';
+import { FailureMark } from '@/components/storefront/failure-mark';
+import { OutcomeHero } from '@/components/storefront/outcome-hero';
+import { PriceRow } from '@/components/storefront/price-summary';
 
 type PaymentFailedPageProps = {
     order?: Pick<Order, 'number' | 'total'>;
@@ -25,30 +26,21 @@ export default function PaymentFailedPage({
         <FocusLayout title="Payment failed" backHref="/cart" showBack={false} desktopHeader="minimal" desktopLabel="Payment">
             <Head title="Payment failed - Mobile Bazar" />
 
-            <div className="mx-auto flex max-w-md flex-col items-center gap-6 py-6 text-center md:py-12">
-                <FailureMark />
-
-                <FadeUp delay={0.5}>
-                    <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Payment did not go through</h2>
-                    <p className="text-muted-foreground mt-2 text-sm">
+            <OutcomeHero
+                mark={<FailureMark />}
+                title="Payment did not go through"
+                description={
+                    <>
                         {reason ?? 'Your payment could not be completed.'} {PAYMENT_FAILED.refundNote}
-                    </p>
-                </FadeUp>
-
-                <FadeUp delay={0.6} className="w-full">
+                    </>
+                }
+                summary={
                     <Card className="w-full gap-2.5 rounded-2xl p-4 text-left shadow-none">
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="text-muted-foreground">Order number</span>
-                            <span className="font-medium">#{order.number}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="text-muted-foreground">Amount</span>
-                            <span className="font-medium">{formatPrice(order.total)}</span>
-                        </div>
+                        <PriceRow label="Order number" value={`#${order.number}`} />
+                        <PriceRow label="Amount" value={formatPrice(order.total)} />
                     </Card>
-                </FadeUp>
-
-                <FadeUp delay={0.7} className="w-full">
+                }
+                actions={
                     <div className="grid w-full gap-3">
                         <Button asChild className="h-12 rounded-full text-base">
                             <Link href="/checkout">Try payment again</Link>
@@ -60,8 +52,8 @@ export default function PaymentFailedPage({
                             <Link href="/support">Need help?</Link>
                         </Button>
                     </div>
-                </FadeUp>
-            </div>
+                }
+            />
         </FocusLayout>
     );
 }

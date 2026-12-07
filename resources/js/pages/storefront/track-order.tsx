@@ -1,22 +1,23 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Loader2, PackageSearch } from 'lucide-react';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { PackageSearch } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { INFO_ENDPOINTS } from '@/config/info';
-import { SAMPLE_ORDERS } from '@/config/sample-commerce';
+import { SAMPLE_ORDERS } from '@/config/sample/sample-commerce';
 import { BACKEND_ENABLED } from '@/config/storefront';
 import FocusLayout from '@/layouts/focus-layout';
-import { formatDate } from '@/lib/date';
 import type { Order } from '@/types/commerce';
 
-import { LineItem } from '../useable-components/line-item';
-import { OrderStatusBadge } from '../useable-components/order-status-badge';
-import { OrderTimeline } from '../useable-components/order-timeline';
-import { PageHeading } from '../useable-components/page-heading';
-import { SwapPanel } from '../useable-components/swap-panel';
-import { TextField } from '../useable-components/text-field';
+import { OrderItemsList } from '@/components/storefront/order-items-list';
+import { OrderStatusHeader } from '@/components/storefront/order-status-header';
+import { OrderTimeline } from '@/components/storefront/order-timeline';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { Panel } from '@/components/storefront/panel';
+import { SubmitButton } from '@/components/storefront/submit-button';
+import { SwapPanel } from '@/components/storefront/swap-panel';
+import { TextField } from '@/components/storefront/text-field';
 
 type TrackOrderPageProps = {
     /** Sent by the server after a successful lookup. */
@@ -25,15 +26,6 @@ type TrackOrderPageProps = {
 };
 
 const normalize = (value: string) => value.replace(/[#\s]/g, '').toUpperCase();
-
-function Panel({ title, children }: { title: string; children: ReactNode }) {
-    return (
-        <Card className="gap-4 rounded-2xl p-4 shadow-none md:p-5">
-            <h2 className="text-base font-semibold">{title}</h2>
-            {children}
-        </Card>
-    );
-}
 
 export default function TrackOrderPage({ order = null, cartCount = 0 }: TrackOrderPageProps) {
     const form = useForm({ number: '', phone: '' });
@@ -49,7 +41,8 @@ export default function TrackOrderPage({ order = null, cartCount = 0 }: TrackOrd
         setDemoError(null);
 
         if (!BACKEND_ENABLED) {
-            // demo mode: look the order up in the sample data
+            // demo mode: look the order up in the sample data, by number only —
+            // orders carry no phone number to check against
             const found = SAMPLE_ORDERS.find((o) => normalize(o.number) === normalize(data.number));
             if (found) setResult(found);
             else setDemoError('We could not find an order with these details.');
@@ -79,7 +72,7 @@ export default function TrackOrderPage({ order = null, cartCount = 0 }: TrackOrd
                 <PageHeading
                     title="Track your order"
                     description="No login needed. Use the details from your order message."
-                    className="hidden lg:flex"
+                    desktopOnly
                 />
 
                 {/* The form and the result cross-fade into each other */}
@@ -112,16 +105,12 @@ export default function TrackOrderPage({ order = null, cartCount = 0 }: TrackOrd
                                         autoComplete="tel-national"
                                         maxLength={10}
                                         pattern="[0-9]{10}"
-                                        required
                                         value={data.phone}
                                         error={errors.phone}
                                         onChange={(e) => setData('phone', e.target.value.replace(/\D/g, ''))}
                                     />
 
-                                    <Button type="submit" disabled={processing} className="h-12 w-full rounded-full text-base">
-                                        {processing && <Loader2 className="size-4 animate-spin" />}
-                                        Track order
-                                    </Button>
+                                    <SubmitButton processing={processing}>Track order</SubmitButton>
                                 </form>
                             </Card>
 
@@ -134,30 +123,17 @@ export default function TrackOrderPage({ order = null, cartCount = 0 }: TrackOrd
                         </div>
                     ) : (
                         <div className="flex flex-col gap-5">
-                            <div className="flex items-center justify-between gap-3">
-                                <div>
-                                    <p className="text-base font-semibold">Order #{result.number}</p>
-                                    <p className="text-muted-foreground text-sm">Placed on {formatDate(result.placedAt)}</p>
-                                </div>
-                                <OrderStatusBadge status={result.status} />
+                            <div>
+                                <p className="text-base font-semibold">Order #{result.number}</p>
+                                <OrderStatusHeader order={result} />
                             </div>
 
                             <Panel title="Order status">
-                                {result.expectedBy && !['delivered', 'cancelled', 'returned'].includes(result.status) && (
-                                    <p className="-mt-2 text-sm font-medium text-green-600">
-                                        {result.deliveryMethod === 'pickup' ? 'Ready for pick-up by' : 'Arriving by'}{' '}
-                                        {formatDate(result.expectedBy)}
-                                    </p>
-                                )}
                                 <OrderTimeline steps={result.timeline} />
                             </Panel>
 
-                            <Panel title={`Items (${result.items.reduce((n, i) => n + i.quantity, 0)})`}>
-                                <div className="space-y-4">
-                                    {result.items.map((item) => (
-                                        <LineItem key={item.id} {...item} href={undefined} />
-                                    ))}
-                                </div>
+                            <Panel>
+                                <OrderItemsList items={result.items} linkItems={false} />
                                 {destination && (
                                     <p className="text-muted-foreground border-t pt-4 text-sm">
                                         {result.deliveryMethod === 'pickup' ? 'Pick-up store: ' : 'Delivering to: '}

@@ -1,7 +1,6 @@
-import { router } from '@inertiajs/react';
-
 import { COMMERCE_ENDPOINTS as E } from '@/config/commerce';
-import { BACKEND_ENABLED, ENDPOINTS } from '@/config/storefront';
+import { ENDPOINTS } from '@/config/storefront';
+import { deleteIfBackend, patchIfBackend, postIfBackend } from '@/lib/backend-action';
 
 export type PlaceOrderPayload = {
     delivery_method: 'delivery' | 'pickup';
@@ -15,24 +14,32 @@ export type PlaceOrderPayload = {
  * With BACKEND_ENABLED = false nothing is sent (demo mode).
  */
 export function useAccountActions() {
-    const placeOrder = (payload: PlaceOrderPayload, onDemo: () => void, onFinish?: () => void) => {
-        if (!BACKEND_ENABLED) return onDemo();
-        router.post(ENDPOINTS.checkout, payload, { onFinish });
+    const placeOrder = (payload: PlaceOrderPayload, onDemo: () => void, onFinish?: () => void, onSuccess?: () => void) => {
+        postIfBackend(ENDPOINTS.checkout, payload, { onFinish, onSuccess }, onDemo);
     };
 
     const cancelOrder = (orderId: number, onDone?: () => void) => {
-        if (!BACKEND_ENABLED) return onDone?.();
-        router.post(`${E.orders}/${orderId}/cancel`, {}, { preserveScroll: true, onSuccess: onDone });
+        postIfBackend(
+            `${E.orders}/${orderId}/cancel`,
+            {},
+            { preserveScroll: true, onSuccess: onDone },
+            onDone,
+        );
     };
 
     const deleteAddress = (id: number) => {
-        if (!BACKEND_ENABLED) return;
-        router.delete(`${E.addresses}/${id}`, { preserveScroll: true, preserveState: true });
+        deleteIfBackend(`${E.addresses}/${id}`, {
+            preserveScroll: true,
+            preserveState: true,
+        });
     };
 
     const setDefaultAddress = (id: number) => {
-        if (!BACKEND_ENABLED) return;
-        router.patch(`${E.addresses}/${id}/default`, {}, { preserveScroll: true, preserveState: true });
+        patchIfBackend(
+            `${E.addresses}/${id}/default`,
+            {},
+            { preserveScroll: true, preserveState: true },
+        );
     };
 
     return { placeOrder, cancelOrder, deleteAddress, setDefaultAddress };

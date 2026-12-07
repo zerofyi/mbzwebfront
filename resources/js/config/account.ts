@@ -36,7 +36,7 @@ export type AccountSection = {
     title: string;
     /** Also shown to logged-out visitors. */
     guestVisible?: boolean;
-    items: { label: string; href: string; icon: LucideIcon; description?: string }[];
+    items: { label: string; href: string; icon: LucideIcon; description?: string; badge?: number | string | null }[];
 };
 
 export const ACCOUNT_SECTIONS: AccountSection[] = [
@@ -44,6 +44,7 @@ export const ACCOUNT_SECTIONS: AccountSection[] = [
         title: 'Account',
         items: [
             { label: 'Edit profile', href: '/account/profile', icon: UserRound, description: 'Name, phone, email and password' },
+            { label: 'Saved addresses', href: '/account/addresses', icon: MapPin, description: 'Where we deliver your orders' },
             { label: 'Notifications', href: '/account/notifications', icon: Bell, description: 'Order updates and offers' },
         ],
     },

@@ -1,28 +1,29 @@
 import { Head, Link } from '@inertiajs/react';
 import { MessageSquarePlus, Star } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { DEMO_PAGE_SKELETON_MS } from '@/config/motion';
-import { SAMPLE_PRODUCT_DETAIL } from '@/config/sample-data';
-import { SAMPLE_REVIEWS, summarize } from '@/config/sample-extras';
+import { DEMO_PAGE_SKELETON_MS } from '@/config/sample/motion';
+import { DEMO_CART_COUNT, SAMPLE_PRODUCT_DETAIL } from '@/config/sample/sample-data';
+import { SAMPLE_REVIEWS } from '@/config/sample/sample-extras';
 import FocusLayout from '@/layouts/focus-layout';
-import { cn } from '@/lib/utils';
+import { summarize } from '@/lib/reviews';
 import type { RatingSummary as Summary, Review } from '@/types/reviews';
 import type { Product } from '@/types/storefront';
 
-import { AppImage } from '../useable-components/app-image';
-import { Breadcrumbs } from '../useable-components/breadcrumbs';
-import { CartIconButton } from '../useable-components/cart-icon-button';
-import { DeferredSection } from '../useable-components/deferred-section';
-import { EmptyState } from '../useable-components/empty-state';
-import { HorizontalScroller } from '../useable-components/horizontal-scroller';
-import { PageHeading } from '../useable-components/page-heading';
-import { RatingSummarySkeleton, ReviewListSkeleton } from '../useable-components/page-skeletons';
-import { RatingSummary } from '../useable-components/rating-summary';
-import { ResultsFade } from '../useable-components/results-fade';
-import { ReviewCard } from '../useable-components/review-card';
-import { ReviewFormSheet } from '../useable-components/review-form-sheet';
+import { AppImage } from '@/components/storefront/app-image';
+import { CartIconButton } from '@/components/storefront/cart-icon-button';
+import { DeferredSection } from '@/components/storefront/deferred-section';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { HomeBreadcrumbs } from '@/components/storefront/home-breadcrumbs';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { RatingSummarySkeleton, ReviewListSkeleton } from '@/components/storefront/page-skeletons';
+import { RatingSummary } from '@/components/storefront/rating-summary';
+import { ResultsFade } from '@/components/storefront/results-fade';
+import { ReviewCard } from '@/components/storefront/review-card';
+import { ReviewFilters } from '@/components/storefront/review-filters';
+import { ReviewFormSheet } from '@/components/storefront/review-form-sheet';
+import { SubmitButton } from '@/components/storefront/submit-button';
 
 type ReviewsPageProps = {
     product?: Pick<Product, 'id' | 'name' | 'href' | 'image' | 'brand'>;
@@ -38,15 +39,27 @@ export default function ReviewsPage({
     product = SAMPLE_PRODUCT_DETAIL,
     reviews = SAMPLE_REVIEWS,
     summary,
-    cartCount = 2,
+    cartCount = DEMO_CART_COUNT,
 }: ReviewsPageProps) {
     const [list, setList] = useState<Review[]>(reviews);
     const [filter, setFilter] = useState<number | null>(null);
     const [shown, setShown] = useState(PAGE_SIZE);
     const [sheetOpen, setSheetOpen] = useState(false);
 
+    // Live mode: the list follows the prop when the server sends new reviews.
+    useEffect(() => setList(reviews), [reviews]);
+
     // a new review from the form changes the numbers too
     const stats = useMemo(() => (list === reviews && summary ? summary : summarize(list)), [list, reviews, summary]);
+
+    const counts = useMemo(() => {
+        const byStar: Record<number, number> = {};
+        for (const review of list) {
+            const star = Math.round(review.rating);
+            byStar[star] = (byStar[star] ?? 0) + 1;
+        }
+        return byStar;
+    }, [list]);
 
     const visible = useMemo(
         () => (filter ? list.filter((r) => Math.round(r.rating) === filter) : list),
@@ -54,10 +67,10 @@ export default function ReviewsPage({
     );
 
     const writeButton = (
-        <Button type="button" className="h-11 w-full rounded-full" onClick={() => setSheetOpen(true)}>
+        <SubmitButton type="button" className="h-11" onClick={() => setSheetOpen(true)}>
             <MessageSquarePlus className="size-4" />
             Write a review
-        </Button>
+        </SubmitButton>
     );
 
     return (
@@ -70,15 +83,11 @@ export default function ReviewsPage({
             <Head title={`Reviews for ${product.name} - Mobile Bazar`} />
 
             <div className="flex flex-col gap-5">
-                <Breadcrumbs
-                    items={[
-                        { label: 'Home', href: '/' },
-                        { label: product.name, href: product.href },
-                        { label: 'Reviews' },
-                    ]}
+                <HomeBreadcrumbs
+                    items={[{ label: product.name, href: product.href }, { label: 'Reviews' }]}
                 />
 
-                <PageHeading title="Ratings & reviews" className="hidden lg:flex" />
+                <PageHeading title="Ratings & reviews" desktopOnly />
 
                 <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-12">
                     {/* Left: product + summary */}
@@ -108,43 +117,15 @@ export default function ReviewsPage({
                     <div className="min-w-0">
                         <DeferredSection data="reviews" demoMs={DEMO_PAGE_SKELETON_MS} fallback={<ReviewListSkeleton />}>
                             {list.length > 0 && (
-                                <HorizontalScroller className="gap-2 pb-1">
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant={filter === null ? 'default' : 'outline'}
-                                        aria-pressed={filter === null}
-                                        onClick={() => {
-                                            setFilter(null);
-                                            setShown(PAGE_SIZE);
-                                        }}
-                                        className="shrink-0 rounded-full"
-                                    >
-                                        All ({list.length})
-                                    </Button>
-                                    {([5, 4, 3, 2, 1] as const).map((star) => {
-                                        const count = list.filter((r) => Math.round(r.rating) === star).length;
-                                        return (
-                                            <Button
-                                                key={star}
-                                                type="button"
-                                                size="sm"
-                                                variant={filter === star ? 'default' : 'outline'}
-                                                aria-pressed={filter === star}
-                                                disabled={count === 0}
-                                                onClick={() => {
-                                                    setFilter(star);
-                                                    setShown(PAGE_SIZE);
-                                                }}
-                                                className="shrink-0 rounded-full"
-                                            >
-                                                {star}
-                                                <Star className={cn('size-3.5', filter === star ? 'fill-current' : 'fill-amber-400 text-amber-400')} />
-                                                ({count})
-                                            </Button>
-                                        );
-                                    })}
-                                </HorizontalScroller>
+                                <ReviewFilters
+                                    total={list.length}
+                                    counts={counts}
+                                    filter={filter}
+                                    onChange={(next) => {
+                                        setFilter(next);
+                                        setShown(PAGE_SIZE);
+                                    }}
+                                />
                             )}
 
                             {visible.length > 0 ? (

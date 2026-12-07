@@ -2,39 +2,30 @@ import { Head, Link, router } from '@inertiajs/react';
 import { LogOut } from 'lucide-react';
 import { useState } from 'react';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { ACCOUNT_ENDPOINTS, ACCOUNT_SECTIONS, QUICK_LINKS } from '@/config/account';
-import { SAMPLE_USER } from '@/config/sample-data';
+import { DEMO_CART_COUNT, DEMO_UNREAD_COUNT, SAMPLE_USER } from '@/config/sample/sample-data';
 import { ENDPOINTS } from '@/config/storefront';
 import StorefrontLayout from '@/layouts/storefront-layout';
-import type { User } from '@/types/storefront';
+import type { Shopper } from '@/types/storefront';
 
-import { LinkList } from '../useable-components/link-list';
-import { PageHeading } from '../useable-components/page-heading';
-import { ProfileCard } from '../useable-components/profile-card';
-import { Stagger, StaggerItem } from '../useable-components/stagger';
+import { ConfirmDialog } from '@/components/storefront/confirm-dialog';
+import { LinkList } from '@/components/storefront/link-list';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { ProfileCard } from '@/components/storefront/profile-card';
+import { Stagger, StaggerItem } from '@/components/storefront/stagger';
 
 type AccountPageProps = {
     /** Pass null for a guest (shows log in / sign up). */
-    user?: User | null;
+    user?: Shopper | null;
     unreadNotifications?: number;
     cartCount?: number;
 };
 
 export default function AccountPage({
     user = SAMPLE_USER,
-    unreadNotifications = 2,
-    cartCount = 2,
+    unreadNotifications = DEMO_UNREAD_COUNT,
+    cartCount = DEMO_CART_COUNT,
 }: AccountPageProps) {
     const [signOutOpen, setSignOutOpen] = useState(false);
 
@@ -52,7 +43,7 @@ export default function AccountPage({
             <Head title="My account - Mobile Bazar" />
 
             <div className="flex flex-col gap-5 pt-1">
-                <PageHeading title="My account" className="hidden lg:flex" />
+                <PageHeading title="My account" desktopOnly />
 
                 {/* The profile, tiles and rows rise in one after another (kept quick) */}
                 <Stagger
@@ -105,20 +96,15 @@ export default function AccountPage({
                 </Stagger>
             </div>
 
-            <AlertDialog open={signOutOpen} onOpenChange={setSignOutOpen}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Sign out?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            You will need to log in again to see your orders and wishlist.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Stay signed in</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => router.post(ENDPOINTS.logout)}>Sign out</AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <ConfirmDialog
+                open={signOutOpen}
+                onOpenChange={setSignOutOpen}
+                title="Sign out?"
+                description="You will need to log in again to see your orders and wishlist."
+                confirmLabel="Sign out"
+                cancelLabel="Stay signed in"
+                onConfirm={() => router.post(ENDPOINTS.logout)}
+            />
         </StorefrontLayout>
     );
 }

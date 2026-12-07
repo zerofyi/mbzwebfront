@@ -26,6 +26,8 @@ export type Product = {
     badge?: ProductBadge | null;
     /** Battery health in percent, e.g. 92 (bottom-left of the image). */
     batteryHealth?: number | null;
+    /** Category slug, e.g. 'mobiles' (used for demo-mode listing filters). */
+    category?: string | null;
     /** Full IMEI. Only the last 4 digits are ever shown (bottom-right). */
     imei?: string | null;
 };
@@ -96,7 +98,7 @@ export type Store = {
     mapsUrl?: string | null;
 };
 
-export type User = {
+export type Shopper = {
     name: string;
     email?: string | null;
     phone?: string | null;

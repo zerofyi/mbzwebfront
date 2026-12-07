@@ -1,9 +1,11 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/react-starter-kit",
+    "name": "zerofyi/mbzwebfront",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Mobile Bazar — storefront webfront (design test repo, to be moved into the main app).",
     "keywords": [
+        "mobile-bazar",
+        "storefront",
         "laravel",
         "framework"
     ],
@@ -11,7 +13,6 @@
     "require": {
         "php": "^8.3",
         "inertiajs/inertia-laravel": "^3.0",
-        "laravel/chisel": "^0.1.0",
         "laravel/fortify": "^1.37.2",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
@@ -23,9 +24,7 @@
         "larastan/larastan": "^3.9",
         "laravel/boost": "^2.2",
         "laravel/pail": "^1.2.5",
-        "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
-        "laravel/sail": "^1.53",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.9.3",
         "pestphp/pest": "^5.3",

@@ -4,18 +4,18 @@ import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ORDER_FILTERS } from '@/config/commerce';
-import { DEMO_PAGE_SKELETON_MS } from '@/config/motion';
-import { SAMPLE_ORDERS } from '@/config/sample-commerce';
+import { DEMO_PAGE_SKELETON_MS } from '@/config/sample/motion';
+import { SAMPLE_ORDERS } from '@/config/sample/sample-commerce';
 import FocusLayout from '@/layouts/focus-layout';
 import type { Order } from '@/types/commerce';
 
-import { AnimatedItem, AnimatedList } from '../useable-components/animated-list';
-import { DeferredSection } from '../useable-components/deferred-section';
-import { EmptyState } from '../useable-components/empty-state';
-import { HorizontalScroller } from '../useable-components/horizontal-scroller';
-import { OrderCard } from '../useable-components/order-card';
-import { OrderListSkeleton } from '../useable-components/page-skeletons';
-import { PageHeading } from '../useable-components/page-heading';
+import { AnimatedItem, AnimatedList } from '@/components/storefront/animated-list';
+import { DeferredSection } from '@/components/storefront/deferred-section';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { HorizontalScroller } from '@/components/storefront/horizontal-scroller';
+import { OrderCard } from '@/components/storefront/order-card';
+import { OrderListSkeleton } from '@/components/storefront/page-skeletons';
+import { PageHeading } from '@/components/storefront/page-heading';
 
 type OrdersPageProps = { orders?: Order[] };
 
@@ -23,8 +23,8 @@ export default function OrdersPage({ orders = SAMPLE_ORDERS }: OrdersPageProps) 
     const [filter, setFilter] = useState('all');
 
     const visible = useMemo(() => {
-        const selected = ORDER_FILTERS.find((f) => f.value === filter);
-        return selected?.statuses ? orders.filter((o) => selected.statuses!.includes(o.status)) : orders;
+        const statuses = ORDER_FILTERS.find((f) => f.value === filter)?.statuses;
+        return statuses ? orders.filter((o) => statuses.includes(o.status)) : orders;
     }, [orders, filter]);
 
     return (
@@ -32,7 +32,7 @@ export default function OrdersPage({ orders = SAMPLE_ORDERS }: OrdersPageProps) 
             <Head title="My orders - Mobile Bazar" />
 
             <div className="flex flex-col gap-5">
-                <PageHeading title="My orders" className="hidden lg:flex" />
+                <PageHeading title="My orders" desktopOnly />
 
                 <DeferredSection data="orders" demoMs={DEMO_PAGE_SKELETON_MS} fallback={<OrderListSkeleton />}>
                     <div className="flex flex-col gap-5">

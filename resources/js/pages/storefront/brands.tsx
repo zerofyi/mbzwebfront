@@ -1,49 +1,51 @@
 import { Head } from '@inertiajs/react';
+import { Tags } from 'lucide-react';
 
-import { SAMPLE_BRANDS } from '@/config/sample-more';
-import FocusLayout from '@/layouts/focus-layout';
+import { DEMO_CART_COUNT } from '@/config/sample/sample-data';
+import { SAMPLE_BRANDS } from '@/config/sample/sample-more';
+import StorefrontLayout from '@/layouts/storefront-layout';
 import type { Brand } from '@/types/storefront';
 
-import { BrandCard } from '../useable-components/brand-card';
-import { CartIconButton } from '../useable-components/cart-icon-button';
-import { PageHeading } from '../useable-components/page-heading';
-import { Stagger, StaggerItem } from '../useable-components/stagger';
+import { BrandCard } from '@/components/storefront/brand-card';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { StaggerItem } from '@/components/storefront/stagger';
+import { TileGrid } from '@/components/storefront/tile-grid';
 
 type BrandsPageProps = {
     brands?: Brand[];
     cartCount?: number;
 };
 
-export default function BrandsPage({ brands = SAMPLE_BRANDS, cartCount = 2 }: BrandsPageProps) {
+export default function BrandsPage({ brands = SAMPLE_BRANDS, cartCount = DEMO_CART_COUNT }: BrandsPageProps) {
     return (
-        <FocusLayout
-            title="Shop by brand"
-            backHref="/"
-            cartCount={cartCount}
-            actions={<CartIconButton count={cartCount} />}
-        >
+        <StorefrontLayout cartCount={cartCount}>
             <Head title="Shop by brand - Mobile Bazar" />
 
             <div className="flex flex-col gap-5">
-                <PageHeading
-                    title="Shop by brand"
-                    description={`${brands.length} brands`}
-                    className="hidden lg:flex"
-                />
+                <PageHeading title="Shop by brand" description={`${brands.length} brands`} desktopOnly />
 
-                {/* tiles rise in one after another, very lightly */}
-                <Stagger
-                    gap={0.03}
-                    delay={0.05}
-                    className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 md:gap-4 lg:grid-cols-6 xl:grid-cols-8"
-                >
-                    {brands.map((brand) => (
-                        <StaggerItem key={brand.name} className="h-full">
-                            <BrandCard brand={brand} className="h-full p-3 md:p-4" />
-                        </StaggerItem>
-                    ))}
-                </Stagger>
+                {brands.length > 0 ? (
+                    /* tiles rise in one after another, very lightly */
+                    <TileGrid
+                        cols="grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8"
+                        stagger={{ gap: 0.03, delay: 0.05 }}
+                    >
+                        {brands.map((brand) => (
+                            <StaggerItem key={brand.name} className="h-full">
+                                <BrandCard brand={brand} className="h-full p-3 md:p-4" />
+                            </StaggerItem>
+                        ))}
+                    </TileGrid>
+                ) : (
+                    <EmptyState
+                        icon={Tags}
+                        title="No brands yet"
+                        description="Brands will show up here once products are added."
+                        action={{ label: 'Browse all products', href: '/products' }}
+                    />
+                )}
             </div>
-        </FocusLayout>
+        </StorefrontLayout>
     );
 }

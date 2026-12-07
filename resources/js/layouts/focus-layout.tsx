@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
-import { DesktopNavbar } from '@/pages/useable-components/desktop-navbar';
-import { FocusHeader } from '@/pages/useable-components/focus-header';
-import { MinimalDesktopHeader } from '@/pages/useable-components/minimal-desktop-header';
-import { MotionProvider } from '@/pages/useable-components/motion-provider';
-import { PageContainer } from '@/pages/useable-components/page-container';
-import { PageTransition } from '@/pages/useable-components/page-transition';
-import { SiteFooter } from '@/pages/useable-components/site-footer';
+import { DesktopNavbar } from '@/components/storefront/desktop-navbar';
+import { FocusHeader } from '@/components/storefront/focus-header';
+import { MinimalDesktopHeader } from '@/components/storefront/minimal-desktop-header';
+import { MotionProvider } from '@/components/storefront/motion-provider';
+import { PageContainer } from '@/components/storefront/page-container';
+import { PageTransition } from '@/components/storefront/page-transition';
+import { SiteFooter } from '@/components/storefront/site-footer';
 
 type FocusLayoutProps = {
     children: ReactNode;

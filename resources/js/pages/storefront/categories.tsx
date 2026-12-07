@@ -1,15 +1,17 @@
-import { Head, Link } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { PackageSearch } from 'lucide-react';
 
-import { DEMO_PAGE_SKELETON_MS } from '@/config/motion';
-import { SAMPLE_CATEGORIES } from '@/config/sample-data';
+import { DEMO_PAGE_SKELETON_MS } from '@/config/sample/motion';
+import { DEMO_CART_COUNT, SAMPLE_CATEGORIES } from '@/config/sample/sample-data';
 import StorefrontLayout from '@/layouts/storefront-layout';
 import type { Category } from '@/types/storefront';
 
-import { CategoryCard } from '../useable-components/category-card';
-import { DeferredSection } from '../useable-components/deferred-section';
-import { CategoryGridSkeleton } from '../useable-components/page-skeletons';
-import { PageHeading } from '../useable-components/page-heading';
+import { CategoryCard } from '@/components/storefront/category-card';
+import { DeferredSection } from '@/components/storefront/deferred-section';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { CategoryGridSkeleton } from '@/components/storefront/page-skeletons';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { TileGrid } from '@/components/storefront/tile-grid';
 
 type CategoriesPageProps = {
     categories?: Category[];
@@ -18,35 +20,40 @@ type CategoriesPageProps = {
 
 export default function CategoriesPage({
     categories = SAMPLE_CATEGORIES,
-    cartCount = 2,
+    cartCount = DEMO_CART_COUNT,
 }: CategoriesPageProps) {
     return (
         <StorefrontLayout cartCount={cartCount}>
             <Head title="Categories - Mobile Bazar" />
 
             <div className="flex flex-col gap-5 pt-1">
-                <PageHeading title="Shop by category" description="Everything for your phone, in one place." />
+                <PageHeading
+                    title="Shop by category"
+                    description="Everything for your phone, in one place."
+                    desktopOnly
+                />
 
                 <DeferredSection
                     data="categories"
                     demoMs={DEMO_PAGE_SKELETON_MS}
                     fallback={<CategoryGridSkeleton />}
                 >
-                    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
-                        {categories.map((category) => (
-                            <CategoryCard key={category.id} category={category} />
-                        ))}
+                    {categories.length > 0 ? (
+                        <TileGrid cols="grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                            {categories.map((category) => (
+                                <CategoryCard key={category.id} category={category} />
+                            ))}
 
-                        <Link
-                            href="/products"
-                            className="bg-muted hover:bg-muted/70 flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-2xl text-center transition-colors"
-                        >
-                            <span className="bg-background flex size-10 items-center justify-center rounded-full">
-                                <ArrowRight className="size-5" />
-                            </span>
-                            <span className="text-sm font-semibold">All products</span>
-                        </Link>
-                    </div>
+                            <CategoryCard variant="all" />
+                        </TileGrid>
+                    ) : (
+                        <EmptyState
+                            icon={PackageSearch}
+                            title="No categories yet"
+                            description="Categories will show up here once products are added."
+                            action={{ label: 'Browse all products', href: '/products' }}
+                        />
+                    )}
                 </DeferredSection>
             </div>
         </StorefrontLayout>

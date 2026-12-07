@@ -1,11 +1,11 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { Clock, Search as SearchIcon, TrendingUp, X } from 'lucide-react';
+import { Head, router } from '@inertiajs/react';
+import { Clock, Search as SearchIcon, SearchX, TrendingUp, X } from 'lucide-react';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { EXTRAS_ENDPOINTS, TRENDING_SEARCHES } from '@/config/extras';
-import { SAMPLE_CATEGORIES } from '@/config/sample-data';
+import { TRENDING_SEARCHES } from '@/config/extras';
+import { DEMO_CART_COUNT, SAMPLE_CATEGORIES } from '@/config/sample/sample-data';
 import { useSearchSuggestions, type SuggestionItem } from '@/hooks/use-search-suggestions';
 import FocusLayout from '@/layouts/focus-layout';
 import {
@@ -17,10 +17,12 @@ import {
 import { cn } from '@/lib/utils';
 import type { Category } from '@/types/storefront';
 
-import { AnimatedItem, AnimatedList } from '../useable-components/animated-list';
-import { FadeUp } from '../useable-components/fade-up';
-import { PageHeading } from '../useable-components/page-heading';
-import { SuggestionList } from '../useable-components/search-suggestions';
+import { AnimatedItem, AnimatedList } from '@/components/storefront/animated-list';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { FadeUp } from '@/components/storefront/fade-up';
+import { PageHeading } from '@/components/storefront/page-heading';
+import { SearchSection } from '@/components/storefront/search-section';
+import { SuggestionList } from '@/components/storefront/search-suggestions';
 
 type SearchPageProps = {
     trending?: string[];
@@ -31,7 +33,7 @@ type SearchPageProps = {
 export default function SearchPage({
     trending = TRENDING_SEARCHES,
     categories = SAMPLE_CATEGORIES,
-    cartCount = 2,
+    cartCount = DEMO_CART_COUNT,
 }: SearchPageProps) {
     const listId = useId();
     const [query, setQuery] = useState('');
@@ -43,11 +45,12 @@ export default function SearchPage({
 
     useEffect(() => setRecent(getRecentSearches()), []);
 
+    // The products page is the listing page for search: it shows the results.
     const search = (term: string) => {
         const value = term.trim();
         if (!value) return;
         addRecentSearch(value);
-        router.get(EXTRAS_ENDPOINTS.search, { q: value });
+        router.get('/products', { q: value });
     };
 
     const pick = (item: SuggestionItem) => {
@@ -75,7 +78,7 @@ export default function SearchPage({
             <Head title="Search - Mobile Bazar" />
 
             <div className="mx-auto flex w-full max-w-2xl flex-col gap-7">
-                <PageHeading title="Search" className="hidden lg:flex" />
+                <PageHeading title="Search" desktopOnly />
 
                 {/* Phones. Desktop uses the search box in the navbar. */}
                 <form onSubmit={submit} role="search" className="relative lg:hidden">
@@ -123,6 +126,13 @@ export default function SearchPage({
                             <SuggestionList listId={listId} items={suggestions} onPick={pick} />
                         </div>
                     </FadeUp>
+                ) : trending.length === 0 && categories.length === 0 ? (
+                    <EmptyState
+                        icon={SearchX}
+                        title="Nothing to browse yet"
+                        description="Trending searches and categories will show up here once products are added."
+                        action={{ label: 'Browse all products', href: '/products' }}
+                    />
                 ) : (
                     <>
                         {recent.length > 0 && (
@@ -168,38 +178,18 @@ export default function SearchPage({
                             </section>
                         )}
 
-                        <section aria-label="Trending searches" className="flex flex-col gap-3">
-                            <h2 className="text-base font-semibold">Trending now</h2>
-                            <ul className="flex flex-wrap gap-2">
-                                {trending.map((term) => (
-                                    <li key={term}>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => search(term)}
-                                            className="rounded-full shadow-none"
-                                        >
-                                            <TrendingUp className="text-primary size-3.5" />
-                                            {term}
-                                        </Button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
+                        <SearchSection
+                            title="Trending now"
+                            variant="outline"
+                            items={trending.map((term) => ({ label: term, icon: TrendingUp }))}
+                            onSelect={search}
+                        />
 
-                        <section aria-label="Browse categories" className="flex flex-col gap-3">
-                            <h2 className="text-base font-semibold">Browse categories</h2>
-                            <ul className="flex flex-wrap gap-2">
-                                {categories.map((category) => (
-                                    <li key={category.id}>
-                                        <Button asChild variant="secondary" size="sm" className="rounded-full">
-                                            <Link href={category.href}>{category.name}</Link>
-                                        </Button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
+                        <SearchSection
+                            title="Browse categories"
+                            variant="secondary"
+                            items={categories.map((category) => ({ label: category.name, href: category.href }))}
+                        />
                     </>
                 )}
             </div>

@@ -1,8 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
-import { Clock, SearchX, ServerCrash, ShieldAlert, Wrench, type LucideIcon } from 'lucide-react';
+import { ServerCrash } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { ERROR_PAGES } from '@/config/extras';
+import { ERROR_PAGES, ERROR_PAGE_ICONS } from '@/config/extras';
 import StorefrontLayout from '@/layouts/storefront-layout';
 
 type ErrorPageProps = {
@@ -10,19 +10,11 @@ type ErrorPageProps = {
     cartCount?: number;
 };
 
-const ICONS: Record<number, LucideIcon> = {
-    403: ShieldAlert,
-    404: SearchX,
-    419: Clock,
-    500: ServerCrash,
-    503: Wrench,
-};
-
 export default function ErrorPage({ status = 404, cartCount = 0 }: ErrorPageProps) {
     const info = ERROR_PAGES[status] ?? ERROR_PAGES[500];
-    const Icon = ICONS[status] ?? ServerCrash;
+    const Icon = ERROR_PAGE_ICONS[status] ?? ServerCrash;
     // these can work again after a reload; a 404 or 403 will not
-    const canReload = status === 419 || status === 500 || status === 503;
+    const canReload = status === 419 || status === 429 || status === 500 || status === 503;
 
     return (
         <StorefrontLayout cartCount={cartCount}>
