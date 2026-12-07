@@ -1,12 +1,14 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { MessageSquarePlus, Star } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { DEMO_PAGE_SKELETON_MS } from '@/config/sample/motion';
-import { DEMO_CART_COUNT, SAMPLE_PRODUCT_DETAIL } from '@/config/sample/sample-data';
+import { DEMO_CART_COUNT, SAMPLE_PRODUCTS, SAMPLE_PRODUCT_DETAIL } from '@/config/sample/sample-data';
 import { SAMPLE_REVIEWS } from '@/config/sample/sample-extras';
+import { BACKEND_ENABLED } from '@/config/storefront';
 import FocusLayout from '@/layouts/focus-layout';
+import { splitUrl } from '@/lib/filters';
 import { summarize } from '@/lib/reviews';
 import type { RatingSummary as Summary, Review } from '@/types/reviews';
 import type { Product } from '@/types/storefront';
@@ -36,11 +38,25 @@ type ReviewsPageProps = {
 const PAGE_SIZE = 6;
 
 export default function ReviewsPage({
-    product = SAMPLE_PRODUCT_DETAIL,
+    product: productProp = SAMPLE_PRODUCT_DETAIL,
     reviews = SAMPLE_REVIEWS,
     summary,
     cartCount = DEMO_CART_COUNT,
 }: ReviewsPageProps) {
+    const { url } = usePage();
+
+    // Demo mode: the product comes from the /products/{id}/reviews URL.
+    // The live backend owns this once BACKEND_ENABLED is true.
+    const product = useMemo(() => {
+        if (BACKEND_ENABLED) return productProp;
+        const parts = splitUrl(url).path.split('/').filter(Boolean);
+        const id = Number(parts[1]);
+        const matched = Number.isInteger(id) ? SAMPLE_PRODUCTS.find((p) => p.id === id) : undefined;
+        return matched
+            ? { id: matched.id, name: matched.name, href: matched.href, image: matched.image, brand: matched.brand }
+            : productProp;
+    }, [url, productProp]);
+
     const [list, setList] = useState<Review[]>(reviews);
     const [filter, setFilter] = useState<number | null>(null);
     const [shown, setShown] = useState(PAGE_SIZE);

@@ -1,7 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { Heart, LifeBuoy, MoreVertical, RotateCcw, Share2, ShieldCheck, ShoppingCart, Truck } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState, type MouseEvent } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
@@ -13,10 +13,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import { SUPPORT } from '@/config/commerce';
-import { DEMO_CART_COUNT, SAMPLE_PRODUCTS, SAMPLE_PRODUCT_DETAIL } from '@/config/sample/sample-data';
+import { DEMO_CART_COUNT, SAMPLE_CATEGORIES, SAMPLE_PRODUCTS, SAMPLE_PRODUCT_DETAIL } from '@/config/sample/sample-data';
+import { BACKEND_ENABLED } from '@/config/storefront';
 import { useCartActions } from '@/hooks/use-cart-actions';
 import FocusLayout from '@/layouts/focus-layout';
 import { flyToCart } from '@/lib/cart-feedback';
+import { splitUrl } from '@/lib/filters';
 import { SPRING_POP } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import type { Product, ProductDetail } from '@/types/storefront';
@@ -42,10 +44,47 @@ type ProductDetailPageProps = {
 };
 
 export default function ProductDetailPage({
-    product = SAMPLE_PRODUCT_DETAIL,
+    product: productProp = SAMPLE_PRODUCT_DETAIL,
     related = SAMPLE_PRODUCTS.slice(0, 6),
     cartCount = DEMO_CART_COUNT,
 }: ProductDetailPageProps) {
+    const { url } = usePage();
+
+    // Demo mode: the product comes from the /p/{id} URL, not the prop.
+    // The live backend owns this once BACKEND_ENABLED is true.
+    const product = useMemo(() => {
+        if (BACKEND_ENABLED) return productProp;
+        const id = Number(splitUrl(url).path.split('/').pop());
+        const matched = Number.isInteger(id) ? SAMPLE_PRODUCTS.find((p) => p.id === id) : undefined;
+        if (!matched) return productProp;
+        // Colours / storage / grade belong to the iPhone detail — a charger
+        // must not show 128GB/256GB storage options.
+        const isPhone = matched.category === 'mobiles';
+        return {
+            ...SAMPLE_PRODUCT_DETAIL,
+            id: matched.id,
+            name: matched.name,
+            brand: matched.brand,
+            price: matched.price,
+            mrp: matched.mrp,
+            rating: matched.rating,
+            reviews: matched.reviews,
+            condition: matched.condition,
+            badge: matched.badge,
+            batteryHealth: matched.batteryHealth,
+            image: matched.image,
+            category: matched.category,
+            images: matched.image ? [matched.image] : SAMPLE_PRODUCT_DETAIL.images,
+            colors: isPhone ? SAMPLE_PRODUCT_DETAIL.colors : undefined,
+            storage: isPhone ? SAMPLE_PRODUCT_DETAIL.storage : undefined,
+            grade: isPhone ? SAMPLE_PRODUCT_DETAIL.grade : undefined,
+        };
+    }, [url, productProp]);
+
+    const category = product.category
+        ? SAMPLE_CATEGORIES.find((c) => c.href.includes(`category=${product.category}`))
+        : undefined;
+
     const { addToCart, toggleWishlist } = useCartActions();
 
     const [color, setColor] = useState<string | null>(product.colors?.[0] ?? null);
@@ -156,7 +195,7 @@ export default function ProductDetailPage({
 
             <HomeBreadcrumbs
                 className="mb-4"
-                items={[{ label: 'Mobiles', href: '/products?category=mobiles' }, { label: product.name }]}
+                items={[{ label: category?.name ?? 'All products', href: category?.href ?? '/products' }, { label: product.name }]}
             />
 
             <div className="lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">

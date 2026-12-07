@@ -1,10 +1,13 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { Check, MapPin, Share2, Star, Store as StoreIcon } from 'lucide-react';
+import { useMemo } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { DEMO_CART_COUNT } from '@/config/sample/sample-data';
 import { SAMPLE_STORE_LIST } from '@/config/sample/sample-stores';
+import { BACKEND_ENABLED } from '@/config/storefront';
 import FocusLayout from '@/layouts/focus-layout';
+import { splitUrl } from '@/lib/filters';
 import { formatTime, storeStatus, todayHours } from '@/lib/store-hours';
 import { storeHref } from '@/lib/stores';
 import { cn } from '@/lib/utils';
@@ -30,10 +33,24 @@ type StoreDetailPageProps = {
 };
 
 export default function StoreDetailPage({
-    store = SAMPLE_STORE_LIST[0],
+    store: storeProp = SAMPLE_STORE_LIST[0],
     otherStores = SAMPLE_STORE_LIST.slice(1),
     cartCount = DEMO_CART_COUNT,
 }: StoreDetailPageProps) {
+    const { url } = usePage();
+
+    // Demo mode: the store comes from the /stores/{slug} URL, not the prop.
+    // The live backend owns this once BACKEND_ENABLED is true.
+    const store = useMemo(() => {
+        if (BACKEND_ENABLED) return storeProp;
+        const slug = decodeURIComponent(splitUrl(url).path.split('/').pop() ?? '');
+        return (
+            SAMPLE_STORE_LIST.find((s) => s.slug === slug) ??
+            SAMPLE_STORE_LIST.find((s) => String(s.id) === slug) ??
+            storeProp
+        );
+    }, [url, storeProp]);
+
     const status = storeStatus(store);
     const today = todayHours(store);
     const images = store.images?.length ? store.images : store.image ? [store.image] : [];

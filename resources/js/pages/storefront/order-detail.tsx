@@ -1,13 +1,14 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { Download, HelpCircle, RotateCcw, XCircle } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { CANCELLABLE, COMMERCE_ENDPOINTS, paymentLabel } from '@/config/commerce';
-import { EXTRAS_ENDPOINTS } from '@/config/extras';
 import { SAMPLE_ORDERS } from '@/config/sample/sample-commerce';
+import { BACKEND_ENABLED } from '@/config/storefront';
 import { useAccountActions } from '@/hooks/use-account-actions';
 import FocusLayout from '@/layouts/focus-layout';
+import { splitUrl } from '@/lib/filters';
 import type { Order, OrderStatus } from '@/types/commerce';
 
 import { Breadcrumbs } from '@/components/storefront/breadcrumbs';
@@ -23,7 +24,17 @@ import { PriceSummary } from '@/components/storefront/price-summary';
 
 type OrderDetailProps = { order?: Order };
 
-export default function OrderDetailPage({ order = SAMPLE_ORDERS[0] }: OrderDetailProps) {
+export default function OrderDetailPage({ order: orderProp = SAMPLE_ORDERS[0] }: OrderDetailProps) {
+    const { url } = usePage();
+
+    // Demo mode: the order comes from the /orders/{id} URL, not the prop.
+    // The live backend owns this once BACKEND_ENABLED is true.
+    const order = useMemo(() => {
+        if (BACKEND_ENABLED) return orderProp;
+        const id = Number(splitUrl(url).path.split('/').pop());
+        return (Number.isInteger(id) ? SAMPLE_ORDERS.find((o) => o.id === id) : undefined) ?? orderProp;
+    }, [url, orderProp]);
+
     const { cancelOrder } = useAccountActions();
     const [status, setStatus] = useState<OrderStatus>(order.status);
     const [cancelOpen, setCancelOpen] = useState(false);
@@ -96,7 +107,7 @@ export default function OrderDetailPage({ order = SAMPLE_ORDERS[0] }: OrderDetai
                                 {/* only for delivered orders */}
                                 {status === 'delivered' && (
                                     <Button asChild className="h-11 rounded-full">
-                                        <Link href={EXTRAS_ENDPOINTS.returnRequest(order.id)}>
+                                        <Link href={`/return-request?order=${order.id}`}>
                                             <RotateCcw className="size-4" />
                                             Return or replace
                                         </Link>

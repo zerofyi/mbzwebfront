@@ -89,7 +89,12 @@ export const applyDemoFilters = (products: Product[], search: string): Product[]
 
     return products.filter((product) => {
         if (q && !`${product.name} ${product.brand ?? ''}`.toLowerCase().includes(q)) return false;
-        if (category && product.category !== category) return false;
+        if (category === 'accessories') {
+            // Accessories = everything that is not a phone.
+            if (product.category === 'mobiles') return false;
+        } else if (category && product.category !== category) {
+            return false;
+        }
         if (deal && !(product.mrp && product.mrp > product.price)) return false;
         if (f.condition !== 'all' && product.condition !== f.condition) return false;
         if (f.brands.length && !(product.brand && f.brands.includes(product.brand))) return false;
@@ -110,6 +115,8 @@ export const demoListingTitle = (search: string): string | undefined => {
     const q = p.get('q');
     if (q !== null && q !== '') return `Results for "${q}"`;
     if (p.get('deal') === '1') return 'Deals';
+    const brands = p.get('brands');
+    if (brands !== null && brands !== '' && !brands.includes(',')) return brands;
     const slug = p.get('category');
     if (slug === 'mobiles' && p.get('condition') === 'used') return 'Used phones';
     return slug

@@ -54,7 +54,7 @@ export const SAMPLE_BRANDS: Brand[] = [
     { name: 'Nothing', slug: undefined },
 ].map(({ name, slug }) => ({
     name,
-    href: `/brands/${name.toLowerCase()}`,
+    href: `/products?brands=${name}`,
     logo: slug ? brandLogo(slug) : null,
 }));
 

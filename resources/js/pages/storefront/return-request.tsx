@@ -1,7 +1,7 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Clock, Loader2 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -10,8 +10,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { COMMERCE_ENDPOINTS } from '@/config/commerce';
 import { EXTRAS_ENDPOINTS, RETURN_REASONS, RETURN_RESOLUTIONS, RETURN_WINDOW_DAYS } from '@/config/extras';
 import { SAMPLE_RETURN_ORDER } from '@/config/sample/sample-extras';
+import { SAMPLE_ORDERS } from '@/config/sample/sample-commerce';
 import { BACKEND_ENABLED } from '@/config/storefront';
 import FocusLayout from '@/layouts/focus-layout';
+import { splitUrl } from '@/lib/filters';
 import type { Order } from '@/types/commerce';
 
 import { CheckoutSection } from '@/components/storefront/checkout-section';
@@ -30,7 +32,17 @@ type ReturnRequestPageProps = { order?: Order };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export default function ReturnRequestPage({ order = SAMPLE_RETURN_ORDER }: ReturnRequestPageProps) {
+export default function ReturnRequestPage({ order: orderProp = SAMPLE_RETURN_ORDER }: ReturnRequestPageProps) {
+    const { url } = usePage();
+
+    // Demo mode: the order comes from the ?order= URL param, not the prop.
+    // The live backend owns this once BACKEND_ENABLED is true.
+    const order = useMemo(() => {
+        if (BACKEND_ENABLED) return orderProp;
+        const orderId = Number(new URLSearchParams(splitUrl(url).search).get('order'));
+        return (Number.isInteger(orderId) ? SAMPLE_ORDERS.find((o) => o.id === orderId) : undefined) ?? orderProp;
+    }, [url, orderProp]);
+
     const orderUrl = `${COMMERCE_ENDPOINTS.orders}/${order.id}`;
 
     const deliveredAt = order.timeline.find((s) => /delivered/i.test(s.label) && s.at)?.at ?? null;

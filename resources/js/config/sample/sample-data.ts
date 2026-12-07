@@ -27,6 +27,7 @@ export const SAMPLE_CATEGORIES: Category[] = [
     { id: 6, name: 'Cables', href: '/products?category=cables', productCount: 41, image: unsplash(DEMO.cable, 600, 450) },
     { id: 7, name: 'Headphones', href: '/products?category=headphones', productCount: 37, image: unsplash(DEMO.headphones1, 600, 450) },
     { id: 8, name: 'Used phones', href: '/products?category=mobiles&condition=used', productCount: 120, image: unsplash(DEMO.phone1, 600, 450) },
+    { id: 9, name: 'Accessories', href: '/products?category=accessories', productCount: 358, image: unsplash(DEMO.headphones1, 600, 450) },
 ];
 
 export const SAMPLE_PRODUCT_DETAIL: ProductDetail = {
